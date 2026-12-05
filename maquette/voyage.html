@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="fr-CA">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Puerto Plata entre amis</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#103e4a;--sea:#00677a;--soft:#526967;--line:#cfcfc0;--paper:#faf7ee}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 'Avenir Next',system-ui,sans-serif}
+main,header,footer{max-width:880px;margin:auto;padding-inline:22px}
+header{display:flex;align-items:center;justify-content:space-between;height:52px;border-bottom:1px solid var(--line);font-size:.8rem}
+.route{font-weight:750;letter-spacing:.12em}.route span{color:var(--sea);padding-inline:5px}
+.hero{position:relative;isolation:isolate;padding:32px 0 20px}.art{position:absolute;right:0;top:32px;width:26%;height:100px;overflow:hidden;z-index:-1;background:radial-gradient(circle at 68% 35%,#efb66e 0 17%,transparent 18%)}
+.art:before,.art:after{content:"";position:absolute;inset:55% -20% -85%;border-radius:50%;background:repeating-linear-gradient(165deg,#5e9893 0 2px,transparent 2px 7px);transform:rotate(-8deg)}
+.art:after{inset:69% -30% -90% 38%;transform:rotate(18deg);background:repeating-linear-gradient(10deg,#338198 0 2px,var(--paper) 2px 7px)}
+h1,h2,h3,p{margin:0} h1,h2,.nights,.amount{font-family:Georgia,serif}h1{font-size:clamp(2.9rem,7vw,5.3rem);line-height:.99;letter-spacing:-.055em;font-weight:500}
+h1 em{display:block;color:var(--sea);font-weight:400}.hero p{font-size:.9rem;color:var(--soft);margin-top:12px}
+h2{font-size:1.5rem;line-height:1.2;font-weight:500}.intro{color:var(--soft);font-size:.84rem;margin:5px 0 12px}
+.cards{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.card{display:grid;grid-template-columns:1fr auto;align-items:center;padding:16px 18px;background:#fffdf8;border:1px solid var(--line);border-radius:12px}
+.card.long{background:#e6f0ea;border-color:#b5cfc5}.nights{font-size:1.55rem;line-height:1.2}.date{font-size:.82rem;color:var(--soft)}
+.price{border-left:1px dashed #a3b8b3;padding-left:16px;min-width:112px;text-align:right;line-height:1.2}.price small{display:block;font-size:.75rem}.amount{font-size:1.7rem;letter-spacing:-.05em;white-space:nowrap}
+.compare{font-size:.85rem;text-align:center;margin:10px auto;color:var(--sea);font-weight:650}
+button,.link{font:inherit;font-weight:650;border-radius:9px;cursor:pointer}.join{width:100%;border:0;padding:13px;background:var(--sea);color:white}
+:focus-visible{outline:3px solid #c07029;outline-offset:3px}
+section.more{margin-top:32px}.more h2{margin-bottom:12px}
+.flights{margin:10px 0;padding-left:12px;border-left:2px solid #78a6a3;font-size:.87rem}
+.flights h3{font:700 .93rem/1.4 system-ui,sans-serif;margin-bottom:3px}
+.flight-note{font-size:.8rem;color:var(--soft);margin-top:3px}
+.stays{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}.stay{border:1px solid var(--line);border-radius:10px;padding:14px}.stay h3{font-size:1rem}.stay p{margin-top:5px;font-size:.9rem}.link{display:inline-block;margin-top:8px;color:var(--sea);font-size:.9rem}
+footer{margin:22px auto 30px;color:var(--soft);font-size:.78rem}dialog{width:min(92%,380px);padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#102e38aa}label,input{display:block;width:100%;margin:12px 0 6px}input{font:inherit;padding:10px;border:1px solid #849c98;border-radius:6px}dialog small{display:block;margin:10px 0;color:var(--soft)}.cancel{background:transparent;border:0;color:var(--sea);padding:12px}.status{text-align:center;margin:8px 0;font-size:.9rem}
+@media(max-width:620px){.cards,.stays{grid-template-columns:1fr}.hero{padding-top:20px}.art{width:28%;height:75px;top:31px}.hero p{font-size:.82rem}.card{padding:12px 14px}.price{min-width:102px}section.more{margin-top:24px}}
+@media(max-width:360px){header{height:42px}.hero{padding:12px 0}.card{padding-block:8px}.compare{margin:7px auto}.hero p{margin-top:8px}}
+
+nav{display:flex;gap:16px}nav a{color:var(--soft);text-decoration:none;padding:10px 0}nav a[aria-current]{color:var(--sea);font-weight:750;text-decoration:underline;text-underline-offset:5px}
+#participants{padding-top:28px}#participants h1{font-size:clamp(2.4rem,6vw,4rem)}
+.roster{list-style:none;padding:0;margin:16px 0}.roster li{padding:14px 16px;background:#fffdf8;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.roster li:first-child{border-radius:12px 12px 0 0}.roster li:last-child{border-radius:0 0 12px 12px}.roster li.mine{background:#e6f0ea}.initial{display:inline-grid;place-items:center;border-radius:50%;background:#e0eae5;color:var(--sea);font:1.15rem Georgia,serif;width:36px;height:36px;margin-right:12px}.mine .initial{background:#cee3d9}
+.actions{display:flex;flex-wrap:wrap;gap:6px 14px}.actions button,.quiet{border:0;background:transparent;color:var(--sea);padding:7px 0;text-decoration:underline;font-size:.86rem}
+#count{margin-top:12px;color:var(--soft)}#count strong{font:2rem Georgia,serif;color:var(--sea)}#manager,.review{margin:22px 0}.review{border-top:1px solid var(--line);padding-top:10px;color:var(--soft);font-size:.85rem}select{font:inherit;color:var(--ink);padding:6px}#share{background:#fffdf8;padding:12px;border-radius:10px;margin-top:12px}dialog .join{margin-top:10px}
+#country{max-width:100%;width:100%}.flag{margin-left:.4em}#invites .remove{color:#933f35}
+.roster li{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;min-height:52px}
+.roster li>span{min-width:0}.roster small{display:block;color:var(--soft);font-size:.76rem}
+.roster .actions{flex-wrap:nowrap;gap:0}.roster .actions button{display:grid;place-items:center;width:44px;height:44px;padding:0}
+.roster .actions button:hover{background:#e2ebe5}#admin{margin-top:4px}#add{font-weight:650}
+
+#activites{padding-top:28px}#activites h1{font-size:clamp(2.4rem,6vw,4rem)}
+#phase-line{margin:12px 0 16px;color:var(--soft)}#phase-line strong{color:var(--sea)}
+#ideas{display:grid;gap:10px;margin:16px 0}#ideas article{padding:16px;border:1px solid var(--line);border-radius:12px;background:#fffdf8;overflow-wrap:anywhere}
+#ideas h2{font-size:1.25rem}#ideas p,#ideas a{margin-top:5px;font-size:.9rem}
+#ideas a{color:var(--sea)}.idea-tools{display:flex;align-items:center;gap:8px;margin-top:8px}
+.idea-tools button{border:1px solid var(--line);padding:6px 12px;min-height:40px;background:transparent;color:var(--sea)}
+.idea-tools button[aria-pressed=true]{background:#dbeee4;border-color:var(--sea)}
+#idea-form details{margin:14px 0}#idea-form summary{cursor:pointer;color:var(--sea)}
+#idea-dialog{max-height:90vh;overflow:auto}#idea-form textarea{width:100%;font:inherit;padding:8px}
+@media(max-width:410px){header .route{font-size:.66rem;letter-spacing:0}nav{gap:10px}}
+#trial-bar{max-width:880px;margin:6px auto;padding:0 22px;font-size:.85rem}#guidance:not(:empty){display:block}#switch-role{font-weight:700}#form-error{color:#8b301f}#editor{max-height:90dvh;overflow:auto}
+#change-dot{color:#ad542d}.changed{font:inherit;font-size:.8rem;color:#713c24;background:#f6e7d4;border:0;padding:5px 9px;margin-top:6px}.idea-tools{flex-wrap:wrap}
+#ideas .deadline{display:inline-flex;align-items:center;gap:.5em;padding:.25em .7em;border-radius:999px;font-size:.8rem;font-weight:650;background:#def1ed;color:#215d52}
+.deadline::before{content:"";width:.45em;height:.45em;border-radius:50%;background:currentColor}
+#ideas .deadline.urgent{background:#ffead4;color:#843e10}#ideas .deadline.closed{background:#eeefeb;color:#525b57}
+.deadline time{padding-left:.55em;border-left:1px solid currentColor;font-variant-numeric:tabular-nums}
+.detail-toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:0}
+.detail-toggle::after{content:"";width:8px;height:8px;margin-right:5px;border:solid var(--sea);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}.detail-toggle[aria-expanded=true]::after{transform:rotate(225deg)}
+#ideas [id^="detail-"]:not([hidden]){border-top:1px solid var(--line);padding-top:8px;margin-top:12px}
+#programme{padding-top:28px}#programme h1{font-size:clamp(2.4rem,6vw,4rem)}#plan-caption{margin:8px 0 16px;color:var(--soft)}#days section,#backlog:not(:empty){margin:14px 0;padding:14px 16px;background:#fffdf8;border:1px solid var(--line);border-radius:12px}#programme h2{font-size:1.16rem;margin-bottom:6px}#programme summary{cursor:pointer;padding:8px 0}#slot-dialog{max-height:88vh;overflow:auto}#programme p,#programme summary{overflow-wrap:anywhere}#days p{color:var(--soft)}
+@media(max-width:540px){header .route{display:none}header nav{width:100%;justify-content:space-between;gap:4px}}
+</style>
+<header><nav aria-label="Onglets"><a href="#voyage" id="tab-v">Voyage</a><a href="#participants" id="tab-p">Participants</a><a href="#activites" id="tab-a">Activités<span id="change-dot" hidden aria-label="Modifications à lire"> ●</span></a><a href="#programme" id="tab-plan">Programme</a></nav><span class="route" aria-label="Montréal vers Puerto Plata">YUL <span aria-hidden="true">→</span> POP</span></header>
+<aside id="trial-bar"><button type="button" class="quiet" id="trial">Tester le parcours</button><span id="guidance" role="status"></span><button class="quiet" id="switch-role" hidden></button></aside>
+<main id="voyage">
+<div class="hero"><div class="art" aria-hidden="true"></div><h1>Puerto Plata <em>entre amis</em></h1><p>Mars 2027 · Départ de Montréal · 8 à 10 amis</p></div>
+<section aria-labelledby="hotel"><h2 id="hotel">Senator Puerto Plata All Inclusive</h2><section class="flights" aria-labelledby="flights">
+<h3 id="flights">Vols Air Transat</h3>
+<p><b>Aller</b> · YUL 06 h 45 → POP 11 h 55</p>
+<p><b>Retour</b> · POP 12 h 15 → YUL 16 h 30</p>
+<p class="flight-note">Heures locales. Premier bagage enregistré et transfert inclus.</p>
+<p class="flight-note"><b>5 nuits</b> · Horaires à confirmer.</p>
+</section><p class="intro">Prix en CAD par personne, en occupation double.</p>
+<div class="cards">
+<article class="card"><div><h3 class="nights">5 nuits</h3><p class="date">10 au 15 mars 2027</p></div><p class="price"><small>Dès</small><strong class="amount">1 339 $</strong><small>/ personne</small></p></article>
+<article class="card long"><div><h3 class="nights">7 nuits</h3><p class="date">10 au 17 mars 2027</p></div><p class="price"><small>Dès</small><strong class="amount">1 579 $</strong><small>/ personne</small></p></article></div>
+<p class="compare">2 nuits de plus pour 240 $/pers.</p>
+<button class="join" id="join" type="button">Je participe</button><p class="status" role="status" id="status"></p></section>
+<section class="more"><h2>Escapade facultative à Sosúa</h2><p class="intro">En supplément au forfait hôtel. Coût partagé entre 8 adultes.</p>
+<div class="stays"><article class="stay"><h3>2 nuits · 12 au 14 mars</h3><p>933 $ au total<br>≈ 117 $/pers.</p></article>
+<article class="stay"><h3>1 nuit · 13 au 14 mars</h3><p>354 $ au total<br>≈ 44 $/pers.</p><a class="link" href="https://www.airbnb.ca/rooms/37830951?check_in=2027-03-13&amp;check_out=2027-03-14&amp;adults=8">Voir le logement</a></article>
+<article class="stay"><h3>1 nuit · 13 au 14 mars</h3><p>705 $ au total<br>≈ 88 $/pers.</p><a class="link" href="https://www.airbnb.ca/rooms/1572751815882398571?check_in=2027-03-13&amp;check_out=2027-03-14&amp;adults=8">Voir le logement</a></article></div></section></main>
+<footer id="fares">Tarifs et horaires relevés le 5 décembre 2026, à reconfirmer avant la réservation.</footer>
+<main id="participants" hidden>
+<h1>Participants</h1>
+<p id="count" aria-live="polite"></p>
+<section id="admin" hidden>
+<button class="quiet" id="add">Ajouter un ami</button>
+<div id="share" hidden><label for="url">Lien de démonstration</label><input id="url" readonly><button class="quiet" id="copy">Copier le lien</button></div>
+</section>
+<ul class="roster" id="roster"></ul>
+<button id="participate" class="join">Je participe</button>
+<p role="status" id="message"></p>
+<div class="review" id="review"><label for="role">Tester la maquette en tant que</label>
+<select id="role"><option value="friend">Participant</option><option value="admin">Organisateur</option></select>
+<p>Données fictives, conservées dans ce navigateur.</p></div>
+</main>
+<main id="activites" hidden>
+<h1>Activités</h1>
+<p id="phase-line"><strong id="phase"></strong> · <span id="phase-help"></span></p>
+<button id="activity-action" class="join"></button>
+<div id="ideas"></div><p role="status" id="activity-status"></p>
+</main>
+<dialog id="changes" aria-labelledby="changes-title"><h2 id="changes-title">Modifications</h2><ul id="change-list"></ul><button class="join" id="close-changes">Fermer</button></dialog>
+<dialog id="idea-dialog" aria-labelledby="idea-heading"><form id="idea-form">
+<h2 id="idea-heading">Proposer une activité</h2>
+<label for="idea-title">Titre</label><input id="idea-title" required maxlength="100">
+<details id="extra"><summary>Ajouter des détails</summary>
+<label for="description">Courte description</label><textarea id="description" rows="2" maxlength="400"></textarea>
+<label for="place">Lieu</label><input id="place" maxlength="100">
+<label for="budget">Budget par personne (CAD)</label><input id="budget" type="number" min="0" step="0.01">
+<label for="website">Lien</label><input id="website" type="url" placeholder="https://…">
+</details><button class="join">Enregistrer</button><button type="button" class="cancel" id="dismiss-idea">Annuler</button>
+</form></dialog>
+<main id="programme" hidden><h1>Programme</h1><p id="plan-caption"></p>
+<div id="plan-admin" hidden><label for="nights">Forfait retenu</label><select id="nights"><option value="0">Dates à confirmer</option><option value="5">5 nuits · 10 au 15 mars</option><option value="7">7 nuits · 10 au 17 mars</option></select>
+<section id="backlog"></section></div><div id="days"></div><p role="status" id="plan-status"></p></main>
+<dialog id="slot-dialog" aria-labelledby="slot-title"><form id="slot-form"><h2 id="slot-title"></h2>
+<label for="day">Jour</label><select id="day" required></select>
+<label for="start">Heure locale</label><input id="start" type="time" required>
+<label for="meeting">Point de rendez-vous</label><input id="meeting" maxlength="160">
+<label for="price">Prix par personne (CAD)</label><input id="price" type="number" min="0" step=".01">
+<label for="transport">Transport</label><input id="transport" maxlength="120">
+<label for="note">Note</label><input id="note" maxlength="400">
+<button class="join">Enregistrer</button><button class="cancel" type="button" id="cancel-slot">Annuler</button></form></dialog>
+<main id="invalid" hidden><h2>Invitation expirée</h2><p>Demande un nouveau lien à l’organisateur.</p></main>
+<dialog id="editor" aria-labelledby="heading"><form id="form">
+<h2 id="heading"></h2><p id="hint"></p><label for="name" id="name-label">Prénom ou surnom</label><input id="name" maxlength="60" autocomplete="given-name">
+<div id="country-field" hidden><label for="country">Ton pays de résidence</label><select id="country"><option value="">Choisir mon pays</option></select></div>
+<p id="form-error" role="alert"></p><button class="join" id="submit"></button><button type="button" class="cancel" id="cancel">Annuler</button>
+</form></dialog>
+<script>
+const el = id => document.getElementById(id);
+const countryNames = new Intl.DisplayNames(['fr-CA'], {type:'region'});
+const countryCodes = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+countryCodes.sort((a,b) => countryNames.of(a).localeCompare(countryNames.of(b), 'fr'));
+for (const code of countryCodes) el('country').add(new Option(countryNames.of(code), code));
+function memoryStore() {
+  const values = new Map();
+  return {getItem: key => values.get(key) ?? null, setItem: (key,value) => values.set(key,value)};
+}
+function availableStorage(kind) {
+  try {
+    const storage = window[kind];
+    storage.setItem('puerto-plata-storage-check','1');
+    storage.removeItem('puerto-plata-storage-check');
+    return storage;
+  } catch { return memoryStore(); }
+}
+let store = availableStorage('localStorage');
+const tabStore = availableStorage('sessionStorage');
+let trial = false;
+const key = 'puerto-plata-participants-demo-v1';
+const sessionKey = key + '-invite';
+const token = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+const createGuest = (name, confirmed = false, country = '') => ({ id: token(), token: token(), name, confirmed, country });
+function initialGroup() {
+  return [createGuest('Camille'), createGuest('Gabriel', true, 'CA'), createGuest('Inès', true, 'FR'), createGuest('Malik', true, 'CA')];
+}
+let group = JSON.parse(store.getItem(key) || 'null') || initialGroup();
+store.setItem(key, JSON.stringify(group));
+let invite = tabStore.getItem(sessionKey);
+let admin = false;
+let edit;
+function self() {
+  return invite ? group.find(person => person.token === invite) : group.find(person => person.id === defaultId);
+}
+const defaultKey = key + '-default';
+let defaultId = store.getItem(defaultKey) || group[0]?.id;
+if (defaultId) store.setItem(defaultKey, defaultId);
+function persist() {
+  store.setItem(key, JSON.stringify(group));
+  render();
+}
+const paths = {
+  renew: 'M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2 M14 11a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2',
+  replace: 'M3 8h17l-4-4 M21 16H4l4 4',
+  remove: 'M4 7h16 M9 7V4h6v3 M6 7l1 14h10l1-14 M10 10v8 M14 10v8',
+  rename: 'M4 20l5-1L20 8l-4-4L5 15z M13 7l4 4',
+  withdraw: 'M10 3H4v18h6 M9 12h12l-5-5 M21 12l-5 5'
+};
+function actionButton(parent, person, action, label) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.title = label + ' · ' + person.name;
+  button.setAttribute('aria-label', button.title);
+  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[action] + '"/></svg>';
+  button.onclick = () => openForm(action, person);
+  parent.append(button);
+}
+function row(person, management) {
+  const item = document.createElement('li');
+  const identity = document.createElement('span');
+  identity.textContent = person.name;
+  item.append(identity);
+  if (countryCodes.includes(person.country)) {
+    const flag = document.createElement('span');
+    flag.className = 'flag';
+    flag.setAttribute('role', 'img');
+    flag.setAttribute('aria-label', countryNames.of(person.country));
+    flag.title = countryNames.of(person.country);
+    flag.textContent = String.fromCodePoint(...Array.from(person.country, c => c.codePointAt(0) + 127397));
+    identity.append(flag);
+  }
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  if (management) {
+    if (!person.confirmed) {
+      const pending = document.createElement('small');
+      pending.textContent = 'En attente';
+      identity.append(pending);
+    }
+    actionButton(actions, person, 'renew', 'Renouveler le lien');
+    actionButton(actions, person, 'replace', 'Remplacer cet ami');
+    actionButton(actions, person, 'remove', 'Supprimer cet ami');
+  } else if (!admin && person.id === self()?.id) {
+    item.className = 'mine';
+    identity.append(' · Moi');
+    actionButton(actions, person, 'rename', 'Modifier mon profil');
+    actionButton(actions, person, 'withdraw', 'Retirer ma confirmation');
+  }
+  item.append(actions);
+  return item;
+}
+function render() {
+  const invalid = Boolean(invite && !self());
+  const participants = location.hash.startsWith('#participants') || location.hash.startsWith('#invitation=');
+  const planning = location.hash === '#programme';
+  el('programme').hidden = !planning || invalid;
+  const activities = location.hash === '#activites';
+  el('activites').hidden = !activities || invalid;
+  el('voyage').hidden = el('fares').hidden = planning || activities || participants || invalid;
+  el('participants').hidden = !participants || invalid;
+  el('invalid').hidden = !invalid;
+  for (const [id, active] of [['tab-p', participants], ['tab-a', activities], ['tab-plan', planning], ['tab-v', !planning && !activities && !participants]]) {
+    if (active) el(id).setAttribute('aria-current', 'page');
+    else el(id).removeAttribute('aria-current');
+  }
+  const sorted = [...group].sort((a,b) => a.name.localeCompare(b.name, 'fr'));
+  const confirmed = sorted.filter(p => p.confirmed);
+  el('count').replaceChildren();
+  const number = document.createElement('strong');
+  number.textContent = confirmed.length;
+  el('count').append(number, confirmed.length > 1 ? ' participants confirmés' : ' participant confirmé');
+  const visiblePeople = admin ? sorted : confirmed;
+  el('roster').replaceChildren(...visiblePeople.map(person => row(person, admin)));
+  el('participate').hidden = admin || !self() || self().confirmed;
+  el('join').hidden = admin || !self();
+  el('join').textContent = self()?.confirmed ? 'Modifier mon profil' : 'Je participe';
+  el('admin').hidden = !admin;
+  el(planning ? 'programme' : activities ? 'activites' : 'participants').append(el('review'));
+  el('review').hidden = Boolean(invite);
+  if (planning && !invalid) renderPlan();
+  updateDot();
+  if (activities && !invalid) renderActivities();
+  else trialGuide();
+}
+function route() {
+  if (location.hash.startsWith('#invitation=')) {
+    invite = location.hash.slice(12);
+    tabStore.setItem(sessionKey, invite);
+    admin = false;
+    history.replaceState(null, '', '#participants');
+  }
+  render();
+}
+const forms = {
+  join: ['Je participe', 'Confirmer ma présence'],
+  rename: ['Modifier mon profil', 'Enregistrer'],
+  withdraw: ['Retirer ma confirmation ?', 'Retirer ma confirmation'],
+  add: ['Ajouter un ami', 'Créer le lien'],
+  remove: ['Supprimer cet ami ?', 'Supprimer cet ami'],
+  renew: ['Renouveler le lien ?', 'Renouveler le lien'],
+  replace: ['Remplacer cet ami', 'Créer la nouvelle invitation']
+};
+function openForm(action, person) {
+  edit = {action, id: person?.id};
+  const [title, submit] = forms[action];
+  el('heading').textContent = title;
+  el('submit').textContent = submit;
+  el('hint').textContent = ({
+    remove: person?.name + ' sera retiré du groupe et son invitation expirera.',
+    renew: 'Le lien précédent expirera. La participation de ' + person?.name + ' sera conservée.',
+    replace: 'Le lien de ' + person?.name + ' expirera. Le nouvel ami pourra ensuite confirmer sa présence.',
+    withdraw: 'Tu pourras confirmer à nouveau avec la même invitation.'
+  })[action] || '';
+  const needsName = !['renew','withdraw','remove'].includes(action);
+  el('name').hidden = el('name-label').hidden = !needsName;
+  el('name').style.display = el('name-label').style.display = needsName ? 'block' : 'none';
+  const ownProfile = ['join', 'rename'].includes(action);
+  el('country-field').hidden = !ownProfile;
+  el('country').required = ownProfile;
+  el('country').value = ownProfile ? person.country || '' : '';
+  el('name').required = needsName;
+  el('name').value = ['join','rename'].includes(action) ? person.name : '';
+  el('form-error').textContent = '';
+  el('name').setCustomValidity('');
+  el('editor').showModal();
+  if (needsName) el('name').focus();
+}
+function share(person) {
+  const url = new URL(location.href);
+  url.hash = 'invitation=' + person.token;
+  el('url').value = url.href;
+  el('share').hidden = false;
+}
+el('form').addEventListener('invalid', event => {
+  el('form-error').textContent = event.target.id === 'country' ? 'Choisis ton pays de résidence pour confirmer.' : 'Entre ton prénom ou ton surnom.';
+}, true);
+el('form').oninput = () => { el('form-error').textContent = ''; };
+// Some embedded previews allow scripts but block native form submission.
+function handleLocalForm(form, save) {
+  const submit = event => {
+    event.preventDefault();
+    if (form.reportValidity()) save();
+  };
+  form.onsubmit = submit;
+  form.querySelector('button.join').onclick = submit;
+}
+handleLocalForm(el('form'), () => {
+  const name = el('name').value.trim();
+  if (el('name').required && !name) {
+    el('name').setCustomValidity('Entre un prénom ou un surnom.');
+    el('name').reportValidity();
+    return;
+  }
+  const {action, id} = edit;
+  const person = group.find(p => p.id === id);
+  if (action === 'remove' && admin && person) {
+    group = group.filter(p => p.id !== id);
+    el('share').hidden = true;
+    el('url').value = '';
+    el('message').textContent = person.name + ' a été retiré du groupe.';
+  } else if (['add','replace','renew'].includes(action) && admin) {
+    let recipient = person;
+    if (action === 'renew') recipient.token = token();
+    else {
+      if (action === 'replace') group = group.filter(p => p.id !== id);
+      recipient = createGuest(name);
+      group.push(recipient);
+    }
+    share(recipient);
+    el('message').textContent = 'Lien prêt pour ' + recipient.name + '.';
+  } else if (person && person.id === self()?.id && !admin) {
+    if (action === 'withdraw') person.confirmed = false;
+    else {
+      person.name = name;
+      person.country = el('country').value;
+      person.confirmed = true;
+    }
+    el('status').textContent = el('message').textContent = person.confirmed ? 'Participation confirmée pour ' + person.name + '.' : 'Confirmation retirée.';
+  }
+  el('editor').close();
+  if (action === 'join' && person?.confirmed) location.hash = 'activites';
+  persist();
+});
+el('name').oninput = () => el('name').setCustomValidity('');
+el('cancel').onclick = () => el('editor').close();
+el('join').onclick = el('participate').onclick = () => openForm(self().confirmed ? 'rename' : 'join', self());
+el('add').onclick = () => openForm('add');
+el('role').onchange = () => {
+  admin = el('role').value === 'admin';
+  el('message').textContent = '';
+  render();
+};
+el('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el('url').value);
+    el('message').textContent = 'Lien copié.';
+  } catch {
+    el('url').select();
+    el('message').textContent = 'Copie le lien sélectionné.';
+  }
+};
+window.addEventListener('hashchange', route);
+window.addEventListener('storage', e => {
+  if (trial || e.key !== key || !e.newValue) return;
+  group = JSON.parse(e.newValue);
+  el('editor').close();
+  render();
+});
+const ideasKey = key + '-activities';
+const fields = ['description','place','budget','website'];
+const hour = 3600000;
+function readIdeas() {
+  const saved = store.getItem(ideasKey);
+  if (saved) return JSON.parse(saved);
+  const now = Date.now();
+  const examples = [
+    ['Gabriel','Balade sur le Malecón',48,'Puerto Plata','Marcher en bord de mer au coucher du soleil.'],
+    ['Inès','Plongée avec masque et tuba à Sosúa',3,'Plage de Sosúa','Explorer la baie avec un masque et un tuba.'],
+    ['Malik','Visite du fort San Felipe',-2,'Puerto Plata','Découvrir le fort et la vue sur la baie.']
+  ];
+  const ideas = [];
+  for (const [name, title, remaining, place, description] of examples) {
+    const author = group.find(person => person.name === name && person.id !== defaultId);
+    if (!author) continue;
+    ideas.push({id:token(), author:author.id, title, closesAt:now + remaining * hour,
+      voteOpen:true, retained:false, votes:[author.id], place, description, budget:'', website:''});
+  }
+  const state = {phase:'Propositions', ideas};
+  store.setItem(ideasKey, JSON.stringify(state));
+  return state;
+}
+function participant() { return !admin && self()?.confirmed ? self() : null; }
+async function updateIdeas(change) {
+  const apply = () => {
+    const state = readIdeas();
+    change(state);
+    store.setItem(ideasKey, JSON.stringify(state));
+    renderActivities();
+  };
+  if (!trial && store instanceof Storage && window.isSecureContext && navigator.locks) await navigator.locks.request(ideasKey, apply);
+  else apply();
+}
+let editingIdea;
+function showIdea(idea) {
+  editingIdea = idea?.id;
+  el('idea-form').reset();
+  el('idea-heading').textContent = idea ? 'Modifier mon idée' : 'Proposer une activité';
+  el('idea-title').value = idea?.title || '';
+  for (const field of fields) el(field).value = idea?.[field] || '';
+  el('website').setCustomValidity('');
+  el('idea-title').setCustomValidity('');
+  el('extra').open = Boolean(idea && fields.some(field => idea[field]));
+  el('idea-dialog').showModal();
+  el('idea-title').focus();
+}
+el('dismiss-idea').onclick = () => el('idea-dialog').close();
+el('idea-title').oninput = () => el('idea-title').setCustomValidity('');
+el('website').oninput = () => el('website').setCustomValidity('');
+el('idea-form').addEventListener('invalid', event => {
+  if (el('extra').contains(event.target)) el('extra').open = true;
+}, true);
+handleLocalForm(el('idea-form'), async () => {
+  const title = el('idea-title').value.trim();
+  const data = Object.fromEntries(fields.map(field => [field, el(field).value.trim()]));
+  if (!title) {
+    el('idea-title').setCustomValidity('Saisis un titre.');
+    el('idea-title').reportValidity();
+    return;
+  }
+  if (data.website && !/^https?:\/\//i.test(data.website)) {
+    el('extra').open = true;
+    el('website').setCustomValidity('Utilise un lien http ou https.');
+    el('website').reportValidity();
+    return;
+  }
+  const id = editingIdea;
+  await updateIdeas(state => {
+    if (!participant() || (!id && state.phase !== 'Propositions')) return;
+    if (!id) state.ideas.push({id:token(), author:participant().id, votes:[], retained:false, title, ...data});
+    else {
+      const idea = state.ideas.find(item => item.id === id && item.author === participant().id);
+      if (!idea || idea.retained) return;
+      const values = {title, ...data};
+      const changes = Object.entries(values).filter(([key, value]) => idea[key] !== value)
+        .map(([key, value]) => ({key, before:idea[key], after:value}));
+      if (changes.length) {
+        (idea.history ??= []).push(changes);
+        Object.assign(idea, values);
+      }
+    }
+  });
+  el('idea-dialog').close();
+});
+function node(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+function ideaButton(parent, text, label, click) {
+  const button = node('button', text);
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.onclick = click;
+  parent.append(button);
+  return button;
+}
+function voteCount(idea) {
+  return idea.votes.filter(id => group.some(p => p.id === id && p.confirmed)).length;
+}
+function unread(idea) {
+  const reader = self()?.id;
+  if (!reader || idea.author === reader) return [];
+  return (idea.history || []).slice(idea.seen?.[reader] || 0);
+}
+function updateDot() {
+  el('change-dot').hidden = !readIdeas().ideas.some(idea => unread(idea).length);
+}
+el('close-changes').onclick = () => el('changes').close();
+function showChanges(idea) {
+  const labels = {title:'Titre', description:'Description', place:'Lieu', budget:'Budget par personne', website:'Lien'};
+  el('changes-title').textContent = idea.title;
+  const lines = unread(idea).flat().map(change => {
+    const format = value => value ? value + (change.key === 'budget' ? ' $ CA' : '') : 'Non renseigné';
+    return node('li', labels[change.key] + ' : ' + format(change.before) + ' → ' + format(change.after));
+  });
+  el('change-list').replaceChildren(...lines);
+  el('changes').showModal();
+  const reader = self().id;
+  updateIdeas(state => {
+    const current = state.ideas.find(item => item.id === idea.id);
+    if (current) (current.seen ??= {})[reader] = Math.max(current.seen?.[reader] || 0, idea.history.length);
+  });
+}
+function activityPhase(idea, groupPhase) {
+  if (idea.closesAt && Date.now() >= idea.closesAt) return 'Sélection';
+  return groupPhase === 'Propositions' && idea.voteOpen ? 'Vote' : groupPhase;
+}
+const expandedIdeas = new Set();
+function ideaCard(idea, groupPhase) {
+  const phase = activityPhase(idea, groupPhase);
+  const card = document.createElement('article');
+  const heading = node('h2','');
+  const panel = document.createElement('div');
+  panel.id = 'detail-' + idea.id;
+  const toggle = node('button', idea.title);
+  toggle.type = 'button';
+  toggle.className = 'detail-toggle';
+  toggle.setAttribute('aria-controls', panel.id);
+  panel.hidden = !expandedIdeas.has(idea.id);
+  toggle.setAttribute('aria-expanded', String(!panel.hidden));
+  toggle.onclick = () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute('aria-expanded', String(!panel.hidden));
+    if (panel.hidden) expandedIdeas.delete(idea.id);
+    else expandedIdeas.add(idea.id);
+  };
+  heading.append(toggle);
+  card.append(heading);
+  if (unread(idea).length) ideaButton(card,'Modifiée','Voir les modifications · ' + idea.title, () => showChanges(idea)).className = 'changed';
+  const author = group.find(person => person.id === idea.author);
+  if (author) card.append(node('p','Proposé par ' + author.name));
+  const meta = [idea.place];
+  if (idea.budget !== '') meta.push(Number(idea.budget).toLocaleString('fr-CA') + ' $ CA / pers.');
+  if (meta.some(Boolean)) panel.append(node('p',meta.filter(Boolean).join(' · ')));
+  if (idea.description) panel.append(node('p',idea.description));
+  if (idea.website && /^https?:\/\//i.test(idea.website)) {
+    const link = node('a','Voir le lien'); link.href = idea.website;
+    panel.append(link);
+  }
+  if (idea.closesAt) {
+    const remaining = idea.closesAt - Date.now();
+    const closed = phase === 'Sélection';
+    const urgent = remaining <= 6 * hour;
+    const deadline = node('p', closed ? 'Terminé' : urgent ? 'Bientôt clos' : 'Ouvert');
+    deadline.className = 'deadline ' + (closed ? 'closed' : urgent ? 'urgent' : 'open');
+    if (!closed) {
+      const totalMinutes = Math.max(0, Math.ceil(remaining / 60000));
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      const counter = node('time', hours + ' h ' + String(minutes).padStart(2, '0'));
+      counter.dateTime = 'PT' + hours + 'H' + minutes + 'M';
+      counter.setAttribute('aria-label', hours + ' heures et ' + minutes + ' minutes restantes');
+      deadline.append(counter);
+    }
+    card.append(deadline);
+  }
+  const tools = document.createElement('div');
+  tools.className = 'idea-tools';
+  const modify = action => updateIdeas(state => {
+    const current = state.ideas.find(item => item.id === idea.id);
+    if (current && phase === activityPhase(current, state.phase)) action(current, state);
+  });
+  if (!idea.retained && participant()?.id === idea.author) {
+    ideaButton(tools,'✎','Modifier mon idée',() => showIdea(idea));
+  }
+  if (phase === 'Propositions' && participant()?.id === idea.author) {
+    ideaButton(tools,'Ouvrir le vote','Ouvrir le vote · ' + idea.title, () => modify(current => {
+      if (participant()?.id === current.author) {
+        current.voteOpen = true;
+        current.closesAt = Date.now() + 48 * hour;
+      }
+    }));
+
+    const remove = ideaButton(tools,'','Supprimer mon idée',() => {
+      if (confirm('Supprimer cette idée ?')) modify((current,state) => {
+        if (current.author === participant()?.id) state.ideas = state.ideas.filter(item => item !== current);
+      });
+    });
+    {
+      const button = remove, path = paths.remove;
+      button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="' + path + '"/></svg>';
+    }
+  }
+  if (phase === 'Vote' && participant()) {
+    const active = idea.votes.includes(participant().id);
+    const button = ideaButton(tools,(active ? '♥ ' : '♡ ') + voteCount(idea), (active ? 'Retirer ma voix' : 'Soutenir') + ' · ' + idea.title, () => modify(current => {
+      const id = participant()?.id;
+      if (id) current.votes = current.votes.includes(id) ? current.votes.filter(v => v !== id) : [...current.votes,id];
+    }));
+    button.setAttribute('aria-pressed',String(active));
+  } else if (phase !== 'Propositions') tools.append(node('span',voteCount(idea) + ' voix'));
+  if (phase === 'Sélection' && admin) {
+    const b = ideaButton(tools,idea.retained ? 'Rouvrir pour correction' : 'Retenir', (idea.retained ? 'Rouvrir pour correction · ' : 'Retenir pour le programme · ') + idea.title, () => modify(current => {
+      if (admin) current.retained = !current.retained;
+    }));
+    b.setAttribute('aria-pressed',String(idea.retained));
+  } else if (idea.retained) tools.append(node('strong','Retenue'));
+  if (tools.childElementCount) card.append(tools);
+  if (!panel.childElementCount) panel.append(node('p','Aucun détail ajouté.'));
+  card.append(panel);
+  return card;
+}
+function renderActivities() {
+  updateDot();
+  const {phase, ideas} = readIdeas();
+  const proposing = phase === 'Propositions';
+  const voting = phase === 'Vote';
+  const action = el('activity-action');
+  const hasOpenVote = voting || ideas.some(idea => idea.voteOpen);
+  el('phase').textContent = proposing && hasOpenVote ? 'Propositions et votes' : phase;
+  const needsConfirmation = !admin && !participant() && (proposing || voting);
+  el('phase-help').textContent = needsConfirmation ? 'Confirme ta présence pour participer.' : ({
+    Propositions:hasOpenVote ? 'Votez avec le cœur ou proposez une idée.' : 'Proposez une idée, puis ouvrez son vote.', Vote:'Soutenez vos activités préférées.',
+    Sélection:admin ? 'Retiens les activités à planifier dans le programme.' : 'Découvre les choix pour le programme.'
+  })[phase];
+  action.hidden = false;
+  if (admin && phase !== 'Sélection' && hasOpenVote) {
+    action.textContent = 'Clôturer les votes';
+    action.onclick = () => {
+      updateIdeas(state => {
+        if (admin && state.phase === phase) state.phase = 'Sélection';
+      });
+    };
+  } else if (needsConfirmation && self()) {
+    action.textContent = 'Je participe';
+    action.onclick = () => openForm('join',self());
+  } else if (proposing && participant()) {
+    action.textContent = ideas.length ? 'Proposer une activité' : 'Proposer la première activité';
+    action.onclick = () => showIdea();
+  } else action.hidden = true;
+  if (phase === 'Sélection') ideas.sort((a,b) => voteCount(b)-voteCount(a) || a.title.localeCompare(b.title,'fr'));
+  el('ideas').replaceChildren(...ideas.map(idea => ideaCard(idea, phase)));
+  trialGuide();
+  el('activity-status').textContent = !ideas.length && !(proposing && participant()) ? 'Aucune activité proposée.' : '';
+}
+window.addEventListener('storage', event => {
+  if (!trial && event.key === ideasKey) {
+    updateDot();
+    if (el('activites').hidden) return;
+    const current = readIdeas();
+    if (editingIdea ? current.ideas.find(i => i.id === editingIdea)?.retained : current.phase !== 'Propositions') el('idea-dialog').close();
+    renderActivities();
+  }
+});
+function trialGuide() {
+  el('switch-role').hidden = true;
+  if (!trial) return;
+  const {ideas, phase} = readIdeas();
+  let hint;
+  let roleLabel = '';
+  if (!self()?.confirmed && !admin) hint = 'Confirme la présence de Camille pour commencer.';
+  else if (phase === 'Propositions' && !ideas.some(idea => idea.voteOpen)) {
+    hint = ideas.length ? 'Sur ta proposition, touche « Ouvrir le vote ».' : 'Propose une première activité.';
+    if (admin) roleLabel = 'Passer au participant';
+  } else if (phase !== 'Sélection') {
+    hint = admin ? 'Pour essayer le cœur, passe en mode participant.' : 'Touche le cœur à côté d’une activité pour voter.';
+    const voted = ideas.some(idea => idea.votes.includes(self()?.id));
+    if (voted) hint = 'Vote enregistré. Clôture le vote en tant qu’organisateur.';
+    if (admin && !voted) roleLabel = 'Passer au participant';
+    if (!admin && voted) roleLabel = 'Passer à l’organisateur';
+  } else {
+    hint = ideas.some(idea => idea.retained) ? 'Parcours terminé : une activité est retenue pour le programme.' : 'Choisis une activité à retenir.';
+    if (!admin) roleLabel = 'Passer à l’organisateur';
+  }
+  el('guidance').textContent = hint;
+  el('switch-role').hidden = !roleLabel;
+  el('switch-role').textContent = roleLabel;
+}
+el('switch-role').onclick = () => {
+  admin = !admin;
+  el('role').value = admin ? 'admin' : 'friend';
+  location.hash = 'activites';
+  render();
+};
+el('trial').onclick = () => {
+  trial = true;
+  store = memoryStore();
+  group = initialGroup();
+  defaultId = group[0].id;
+  group[0].country = 'CA';
+  invite = null;
+  admin = false;
+  el('role').value = 'friend';
+  el('url').value = '';
+  el('share').hidden = true;
+  el('status').textContent = el('message').textContent = '';
+  el('trial').textContent = 'Recommencer l’essai';
+  location.hash = 'activites';
+  persist();
+  openForm('join', self());
+};
+setInterval(() => {
+  if (!document.hidden && !el('activites').hidden && !document.querySelector('dialog[open]')) renderActivities();
+}, 60000);
+const planKey = key + '-programme';
+const slotFields = ['start','meeting','price','transport','note'];
+let slotId;
+function readPlan() {
+  return JSON.parse(store.getItem(planKey)) || {nights:0, slots:{}};
+}
+function savePlan(plan) {
+  store.setItem(planKey, JSON.stringify(plan));
+  renderPlan();
+}
+function dayName(day) {
+  return new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})
+    .format(new Date(Date.UTC(2027,2,day)));
+}
+function agenda(plan) {
+  const entries = [];
+  for (const idea of readIdeas().ideas.filter(i => i.retained)) {
+    const slot = plan.slots[idea.id];
+    if (slot && slot.day <= 10 + plan.nights) entries.push({...slot, id:idea.id, title:idea.title});
+  }
+  entries.sort((a,b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title,'fr'));
+  return {nights:plan.nights, entries};
+}
+function editSlot(idea) {
+  const plan = readPlan();
+  if (!admin || !plan.nights) return;
+  const slot = plan.slots[idea.id] || {meeting:idea.place,price:idea.budget};
+  slotId = idea.id;
+  el('slot-title').textContent = idea.title;
+  el('day').replaceChildren();
+  for (let i=10;i<=10+plan.nights;i++) el('day').add(new Option(dayName(i),i));
+  el('day').value = slot.day <= 10+plan.nights ? slot.day : 10;
+  for (const field of slotFields) el(field).value = slot[field] ?? '';
+  el('slot-dialog').showModal();
+}
+el('cancel-slot').onclick = () => el('slot-dialog').close();
+handleLocalForm(el('slot-form'), () => {
+  const plan = readPlan(), day = Number(el('day').value);
+  const retained = readIdeas().ideas.some(i => i.id === slotId && i.retained);
+  if (admin && retained && plan.nights && day >= 10 && day <= 10+plan.nights) {
+    plan.slots[slotId] = {day, ...Object.fromEntries(slotFields.map(f => [f,el(f).value.trim()]))};
+    savePlan(plan);
+    el('plan-status').textContent = 'Programme mis à jour.';
+  }
+  el('slot-dialog').close();
+});
+el('nights').onchange = () => {
+  if (!admin) return;
+  const plan = readPlan();
+  plan.nights = Number(el('nights').value);
+  savePlan(plan);
+};
+function renderPlan() {
+  const plan = readPlan();
+  const view = agenda(plan);
+  const nights = view.nights;
+  el('plan-status').textContent = '';
+  el('plan-caption').textContent = nights ? '10 au ' + (10+nights) + ' mars 2027 · ' + nights + ' nuits' : 'Dates à confirmer';
+  el('plan-admin').hidden = !admin;
+  el('nights').value = plan.nights;
+  const ideas = readIdeas().ideas.filter(i => i.retained);
+  const backlog = el('backlog');
+  backlog.replaceChildren();
+  if (admin && plan.nights) {
+    const pending = ideas.filter(i => !view.entries.some(s => s.id === i.id));
+    if (pending.length || !ideas.length) backlog.append(node('h2','À planifier'));
+    if (!ideas.length) {
+      const link = node('a','Choisir une activité dans Activités'); link.href='#activites'; backlog.append(link);
+    }
+    for (const idea of pending) {
+      const row = node('div','');
+      ideaButton(row,'＋ '+idea.title,'Planifier · '+idea.title,()=>editSlot(idea)).className='quiet';
+      backlog.append(row);
+    }
+  }
+  const days = el('days');
+  days.replaceChildren();
+  if (!nights) return;
+  for (let day=10;day<=10+nights;day++) {
+    const section = document.createElement('section');
+    section.append(node('h2',dayName(day)));
+    const entries = view.entries.filter(s => s.day === day);
+    if (!entries.length) section.append(node('p','Temps libre'));
+    for (const entry of entries) {
+      const details = document.createElement('details');
+      details.append(node('summary',entry.start.replace(':',' h ')+' · '+entry.title));
+      for (const [field,label] of [['meeting','Rendez-vous'],['price','Prix par personne'],['transport','Transport'],['note','Note']]) {
+        if (entry[field]) details.append(node('p',label+' · '+entry[field]+(field==='price'?' $ CA':'')));
+      }
+      if (admin) ideaButton(details,'✎ Modifier','Modifier · '+entry.title,()=>editSlot(ideas.find(i=>i.id===entry.id))).className='quiet';
+      section.append(details);
+    }
+    days.append(section);
+  }
+}
+window.addEventListener('storage', e => {
+  if (!trial && [ideasKey,planKey].includes(e.key) && !el('programme').hidden) renderPlan();
+});
+route();
+</script>
+</html>
