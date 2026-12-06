@@ -77,7 +77,7 @@ export default async function Home({
         : endingToday
           ? { href: "/?vue=activites", label: t(endingToday === 1 ? "1 vote se termine aujourd’hui" : "{count} votes se terminent aujourd’hui", { count: endingToday }) }
           : { href: "/?vue=programme", label: t("Voir le programme") };
-    return <>{nav}<Voyage action={action} /></>;
+    return <>{nav}<Voyage action={action} me={me} /></>;
   }
 
   const people = await db()<(Person & { invitation_pending: boolean })[]>`

@@ -48,7 +48,6 @@ p {
 }
 h1,
 h2,
-.nights,
 .amount {
   font-family: Georgia, serif;
 }
@@ -73,10 +72,6 @@ h2 {
   font-size: 0.84rem;
   margin: 5px 0 12px;
 }
-.nights {
-  font-size: 1.55rem;
-  line-height: 1.2;
-}
 .amount {
   font-size: 1.7rem;
   letter-spacing: -0.05em;
@@ -99,22 +94,6 @@ button,
 :focus-visible {
   outline: 3px solid #c07029;
   outline-offset: 3px;
-}
-.stays {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(3, 1fr);
-}
-.stay {
-  border-top: 1px solid var(--line);
-  padding: 10px 0;
-}
-.stay h3 {
-  font-size: 1rem;
-}
-.stay p {
-  margin-top: 5px;
-  font-size: 0.9rem;
 }
 .link {
   display: inline-block;
@@ -393,13 +372,6 @@ header nav a[aria-current="page"] {
   transform: rotate(8deg);
   background: repeating-linear-gradient(8deg, #338198 0 1px, var(--paper) 1px 8px);
 }
-.trip-offers {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr;
-  gap: 24px;
-  margin-top: 40px;
-}
-.trip-offers,
 .trip-section {
   border-top: 1px solid var(--line);
   padding-block: 18px;
@@ -523,17 +495,6 @@ header nav a[aria-current="page"] {
   }
   .trip-water:last-child {
     top: 61%;
-  }
-  .trip-offers {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 15px;
-  }
-  .trip-offers > div:first-child {
-    grid-column: 1 / -1;
-  }
-  .stays {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -909,5 +870,69 @@ header nav a[aria-current="page"] {
 @media (max-width: 359px) {
   .programme-date-picker[data-days="6"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.trip-offer-polls {
+  margin-top: 24px;
+}
+.trip-poll-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+}
+.trip-poll-option {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-width: 0;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 2px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.trip-poll-option[data-selected="true"] {
+  border-color: #61958a;
+}
+.trip-poll-option h3 {
+  font: 1.16rem/1.24 Georgia, serif;
+}
+.trip-poll-options[data-poll="package"] h3 {
+  font-size: 1.5rem;
+}
+.trip-poll-option .trip-meta {
+  font-size: .85rem;
+}
+.trip-poll-count {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--sea);
+  font-size: .84rem;
+  font-weight: 650;
+}
+.trip-poll-names {
+  color: var(--soft);
+  font-size: .84rem;
+}
+.trip-poll-choose {
+  min-height: 44px;
+  margin-top: auto;
+  text-align: start;
+}
+.trip-poll-choose:disabled {
+  color: var(--soft);
+  background: transparent;
+}
+.trip-poll-footer {
+  padding-top: 5px;
+}
+.trip-poll-footer > .intro {
+  margin-bottom: 0;
+}
+@media (max-width: 460px) {
+  .trip-poll-options[data-poll="sosua"] {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

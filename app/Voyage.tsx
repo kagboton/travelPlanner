@@ -1,8 +1,27 @@
 import { getLocale } from "../lib/request-locale";
 import { translator } from "../lib/messages";
 import { currency, formatTime } from "../lib/locale";
-export default async function Voyage({ action }: { action: { href: string; label: string } }) {
-  const locale = await getLocale();
+import type { Person } from "../lib/db";
+import { readTripPolls } from "../lib/trip-polls";
+import TripPoll from "./TripPoll";
+
+const stays = [
+  {
+    id: "two-nights", date: "2 nuits · 12 au 14 mars", total: 933, perPerson: 117,
+    link: "https://www.airbnb.ca/rooms/757864863032093558?check_in=2027-03-12&check_out=2027-03-14&adults=6&s=67&unique_share_id=dd00aa05-e47c-4a38-8b7b-60c8f6425b20",
+  },
+  {
+    id: "one-night-354", date: "1 nuit · 13 au 14 mars", total: 354, perPerson: 44,
+    link: "https://www.airbnb.ca/rooms/37830951?check_in=2027-03-13&check_out=2027-03-14&adults=8",
+  },
+  {
+    id: "one-night-705", date: "1 nuit · 13 au 14 mars", total: 705, perPerson: 88,
+    link: "https://www.airbnb.ca/rooms/1572751815882398571?check_in=2027-03-13&check_out=2027-03-14&adults=8",
+  },
+] as const;
+
+export default async function Voyage({ action, me }: { action: { href: string; label: string }; me: Person }) {
+  const [locale, polls] = await Promise.all([getLocale(), readTripPolls(me.id)]);
   const t = translator(locale);
   return (
     <main className="trip-home">
@@ -21,21 +40,24 @@ export default async function Voyage({ action }: { action: { href: string; label
           <span className="trip-water" />
         </div>
       </section>
-      <section className="trip-offers" aria-labelledby="hotel">
-        <div>
-          <h2 id="hotel">Senator Puerto Plata</h2>
-          <p className="intro">{t("Tout inclus · Prix en CAD par personne, en occupation double.")}</p>
-        </div>
-        <div>
-          <h3 className="nights">{t("5 nuits")}</h3>
-          <p className="trip-meta">{t("10 au 15 mars")}</p>
-          <p className="amount">{currency(locale, 1339)}</p>
-        </div>
-        <div>
-          <h3 className="nights">{t("7 nuits")}</h3>
-          <p className="trip-meta">{t("10 au 17 mars")}</p>
-          <p className="amount">{currency(locale, 1579)}</p>
-        </div>
+      <section className="trip-section trip-offer-polls" aria-labelledby="hotel">
+        <h2 id="hotel">Senator Puerto Plata</h2>
+        <p className="intro">{t("Tout inclus · Prix en CAD par personne, en occupation double.")}</p>
+        <TripPoll poll={polls.package} confirmed={me.confirmed} organizer={me.organizer} title={t("Sondage sur le forfait")}
+          options={[
+            {
+              id: "5",
+              title: t("5 nuits"),
+              details: <><p className="trip-meta">{t("10 au 15 mars")}</p><p className="amount">{currency(locale, 1339)}</p></>,
+            },
+            {
+              id: "7",
+              title: t("7 nuits"),
+              details: <><p className="trip-meta">{t("10 au 17 mars")}</p><p className="amount">{currency(locale, 1579)}</p></>,
+            },
+          ]}
+        />
+        <p className="intro">{t("Le choix final du forfait est confirmé par l’organisateur dans le Programme.")}</p>
       </section>
       <section className="trip-section" aria-labelledby="flights">
         <h2 id="flights">{t("Vols Air Transat")}</h2>
@@ -45,45 +67,25 @@ export default async function Voyage({ action }: { action: { href: string; label
         </div>
         <p className="intro">{t("Heures locales. Premier bagage enregistré et transfert inclus. Horaires du forfait 5 nuits à confirmer.")}</p>
       </section>
-      <details className="trip-section">
-        <summary>{t("Escapade facultative à Sosúa")}</summary>
+      <section className="trip-section" aria-labelledby="sosua">
+        <h2 id="sosua">{t("Escapade facultative à Sosúa")}</h2>
         <p className="intro">{t("En supplément au forfait hôtel. Coût partagé entre 8 adultes.")}</p>
-        <div className="stays">
-          <article className="stay">
-            <h3>{t("2 nuits · 12 au 14 mars")}</h3>
-            <p>
-              {t("{amount} au total", { amount: currency(locale, 933) })}
-              <br />{t("≈ {amount}/pers.", { amount: currency(locale, 117) })}
-            </p>
-          </article>
-          <article className="stay">
-            <h3>{t("1 nuit · 13 au 14 mars")}</h3>
-            <p>
-              {t("{amount} au total", { amount: currency(locale, 354) })}
-              <br />{t("≈ {amount}/pers.", { amount: currency(locale, 44) })}
-            </p>
-            <a
-              className="link"
-              href="https://www.airbnb.ca/rooms/37830951?check_in=2027-03-13&amp;check_out=2027-03-14&amp;adults=8"
-            >
-              {t("Voir le logement")}
-            </a>
-          </article>
-          <article className="stay">
-            <h3>{t("1 nuit · 13 au 14 mars")}</h3>
-            <p>
-              {t("{amount} au total", { amount: currency(locale, 705) })}
-              <br />{t("≈ {amount}/pers.", { amount: currency(locale, 88) })}
-            </p>
-            <a
-              className="link"
-              href="https://www.airbnb.ca/rooms/1572751815882398571?check_in=2027-03-13&amp;check_out=2027-03-14&amp;adults=8"
-            >
-              {t("Voir le logement")}
-            </a>
-          </article>
-        </div>
-      </details>
+        <TripPoll poll={polls.sosua} confirmed={me.confirmed} organizer={me.organizer} title={t("Sondage sur Sosúa")}
+          options={[
+            ...stays.map((stay) => ({
+              id: stay.id,
+              title: `${t(stay.date)} · ${t("≈ {amount}/pers.", { amount: currency(locale, stay.perPerson) })}`,
+              details: (
+                <>
+                  <p className="trip-meta">{t("{amount} au total", { amount: currency(locale, stay.total) })}</p>
+                  <a className="link" href={stay.link}>{t("Voir le logement")}</a>
+                </>
+              ),
+            })),
+            { id: "none", title: t("Aucune escapade") },
+          ]}
+        />
+      </section>
       <footer>
         {t("Tarifs et horaires relevés le 5 décembre 2026, à reconfirmer avant la réservation.")}
       </footer>
