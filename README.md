@@ -1,4 +1,4 @@
-# Puerto Plata entre amis
+# VamosPlata
 
 Site privé pour le voyage. La maquette complète se trouve dans maquette/voyage.html.
 

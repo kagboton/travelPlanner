@@ -1,7 +1,12 @@
 import type { Locale } from "./locale";
 
 const english = {
-  "Puerto Plata entre amis": "Puerto Plata with friends",
+  "Ajouter VamosPlata à l’écran d’accueil": "Add VamosPlata to your Home Screen",
+  "Retrouve le voyage en un toucher, comme une application.": "Open the trip in one tap, just like an app.",
+  "Dans Safari, touche Partager, puis Ajouter à l’écran d’accueil.": "In Safari, tap Share, then Add to Home Screen.",
+  "Dans le menu du navigateur, choisis Installer l’application ou Ajouter à l’écran d’accueil.": "In your browser menu, choose Install app or Add to Home screen.",
+  "Installer l’application": "Install app",
+  "Plus tard": "Later",
   "Langue de l’interface": "Interface language",
   "Voyage privé": "Private trip",
   "Ouvre le lien individuel envoyé par l’organisateur pour rejoindre le groupe.": "Open the personal link from the organizer to join the group.",

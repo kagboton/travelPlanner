@@ -1,18 +1,24 @@
+import type { Viewport } from "next";
 import { cookies } from "next/headers";
 import { isLocale } from "../lib/locale";
 import { getLocale, localeCookie } from "../lib/request-locale";
 import { translator } from "../lib/messages";
 import { LanguageProvider } from "./Language";
+import InstallApp from "./InstallApp";
 import "./globals.css";
 
-export async function generateMetadata() {
-  const t = translator(await getLocale());
-  return {
-    title: t("Puerto Plata entre amis"),
-    robots: { index: false, follow: false },
-    referrer: "no-referrer" as const,
-  };
-}
+export const viewport: Viewport = { themeColor: "#faf7ee" };
+
+export const metadata = {
+  title: "VamosPlata",
+  appleWebApp: { capable: true, title: "VamosPlata", statusBarStyle: "default" as const },
+  icons: {
+    icon: [{ url: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/pwa/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  robots: { index: false, follow: false },
+  referrer: "no-referrer" as const,
+};
 
 async function setLanguage(form: FormData) {
   "use server";
@@ -39,6 +45,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             <button name="locale" value="fr-CA" lang="fr" aria-label="Français" aria-pressed={locale === "fr-CA"}>FR</button>
             <button name="locale" value="en-CA" lang="en" aria-label="English" aria-pressed={locale === "en-CA"}>EN</button>
           </form>
+          <InstallApp />
           {children}
         </LanguageProvider>
       </body>
