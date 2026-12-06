@@ -1,7 +1,7 @@
 import { getLocale } from "../lib/request-locale";
 import { translator } from "../lib/messages";
 import { currency, formatTime } from "../lib/locale";
-export default async function Voyage({ confirmed }: { confirmed: boolean }) {
+export default async function Voyage({ action }: { action: { href: string; label: string } }) {
   const locale = await getLocale();
   const t = translator(locale);
   return (
@@ -11,8 +11,8 @@ export default async function Voyage({ confirmed }: { confirmed: boolean }) {
           <p className="trip-date">{t("Mars 2027 · République dominicaine")}</p>
           <h1 id="trip-title">Puerto Plata <em>{t("entre amis")}</em></h1>
           <p className="trip-meta">{t("Départ de Montréal · 8 à 10 amis")}</p>
-          <a className="trip-join" href="/?vue=participants#profil">
-            {confirmed ? t("Mon profil") : t("Je participe")} <span aria-hidden="true">↗</span>
+          <a className="trip-join" href={action.href}>
+            {action.label} <span aria-hidden="true">↗</span>
           </a>
         </div>
         <div className="trip-horizon" aria-hidden="true">

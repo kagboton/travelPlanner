@@ -45,6 +45,9 @@ const english = {
   "Ton courriel": "Your email address",
   "Recevoir mon lien": "Send me a link",
   "Lien expiré ou service indisponible. Demande un nouveau lien.": "The link expired or the service is unavailable. Request a new link.",
+  "Ce lien est incomplet, expiré ou déjà utilisé. Demande un nouveau lien.": "This link is incomplete, expired or already used. Request a new one.",
+  "Attends un moment avant de demander un nouveau lien.": "Wait a moment before requesting another link.",
+  "Impossible d’envoyer le lien pour le moment. Réessaie plus tard.": "The link could not be sent right now. Try again later.",
   "Connexion organisateur": "Organizer sign-in",
   "Connexion en cours…": "Signing in…",
   "Ouvrir mon espace": "Open my organizer area",
@@ -158,7 +161,21 @@ const english = {
   "Cette fiche a changé. Consulte-la avant de la retenir.": "This post has changed. Review it before selecting it.",
   "Seule une activité retenue peut être planifiée.": "Only selected activities can be scheduled.",
   "Choisis un jour du séjour et une heure valide.": "Choose a day during the trip and a valid time.",
-  "La mise à jour a échoué. Réessaie dans un instant.": "The update failed. Try again in a moment."
+  "La mise à jour a échoué. Réessaie dans un instant.": "The update failed. Try again in a moment.",
+  "Voir le programme d’aujourd’hui": "View today’s itinerary",
+  "1 vote se termine aujourd’hui": "1 vote closes today",
+  "{count} votes se terminent aujourd’hui": "{count} votes close today",
+  "Voir le programme": "View itinerary",
+  "Copier le lien": "Copy link",
+  "Lien copié.": "Link copied.",
+  "Le lien est sélectionné. Tu peux le copier manuellement.": "The link is selected. You can copy it manually.",
+  "Présence confirmée": "Attendance confirmed",
+  "Lien créé": "Link created",
+  "Lien ouvert": "Link opened",
+  "Aujourd’hui": "Today",
+  "Prochaine activité": "Next activity",
+  "Tous les autres jours": "All other days",
+  "Chercher sur la carte": "Find on the map"
 } as const;
 
 export type Message = keyof typeof english;

@@ -680,3 +680,60 @@ header nav a[aria-current="page"] {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+.programme-today {
+  margin-block: 20px;
+  scroll-margin-top: 16px;
+}
+.programme-today > .trip-date {
+  margin-bottom: 8px;
+}
+.programme-next {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border-inline-start: 3px solid var(--sea);
+  background: #e6f0ea;
+  overflow-wrap: anywhere;
+}
+.programme-next .intro {
+  margin: 0 0 5px;
+}
+.programme-next h2 {
+  margin-bottom: 6px;
+}
+.programme-other-days {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.invitation-person {
+  min-width: 0;
+  padding-block: 6px;
+}
+.invitation-person .participant-name {
+  padding-block: 0;
+}
+.invitation-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.invitation-status .planning-badge {
+  padding: 2px 7px;
+  font-size: .72rem;
+}
+.invitation-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 4px 8px;
+}
+.invitation-link label,
+.invitation-link input {
+  margin-bottom: 0;
+}
+.invitation-link [role="status"] {
+  grid-column: 1 / -1;
+  font-size: .85rem;
+  color: var(--soft);
+}

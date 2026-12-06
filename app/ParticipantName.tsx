@@ -14,7 +14,6 @@ export default function ParticipantName({ person, own, locale }: { person: Perso
       )}
       <strong>{person.name}</strong>
       {own && <span className="participant-meta">{t("Moi")}</span>}
-      {!person.confirmed && <span className="participant-meta">{t("En attente")}</span>}
     </span>
   );
 }

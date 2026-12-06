@@ -1,6 +1,7 @@
 import { getLocale } from "../lib/request-locale";
 import { translator } from "../lib/messages";
 import { currency, formatTime, type Locale } from "../lib/locale";
+import { isTripDay, tripClock } from "../lib/trip-clock";
 import type { Activity, TripPlan } from "../lib/planning";
 import PlanningForm from "./PlanningForm";
 
@@ -11,6 +12,13 @@ function dayLabel(day: number, locale: Locale) {
     month: "long",
     timeZone: "UTC",
   }).format(new Date(Date.UTC(2027, 2, day)));
+}
+
+function MeetingMap({ meeting, label }: { meeting: string; label: string }) {
+  if (!meeting.trim()) return null;
+  const map = new URL("https://www.google.com/maps/search/");
+  map.search = new URLSearchParams({ api: "1", query: meeting }).toString();
+  return <a className="link" href={map.href} target="_blank" rel="noreferrer">{label}</a>;
 }
 
 function ScheduleForm({ idea, days, locale }: { idea: Activity; days: number[]; locale: Locale }) {
@@ -40,14 +48,73 @@ export default async function Programme({ plan, ideas, organizer }: { plan: Trip
   const days = nights ? Array.from({ length: nights + 1 }, (_, index) => index + 10) : [];
   const retained = ideas.filter((idea) => idea.retained);
   const pending = retained.filter((idea) => idea.scheduled_day === null || !days.includes(idea.scheduled_day));
-  const schedule = retained.filter((idea) => idea.scheduled_time !== null)
-    .sort((first, second) => (first.scheduled_time ?? "").localeCompare(second.scheduled_time ?? "") ||
+  const schedule = retained
+    .flatMap((idea) => {
+      const { scheduled_day, scheduled_time } = idea;
+      return isTripDay(scheduled_day, nights) && scheduled_time
+        ? [{ ...idea, scheduled_day, scheduled_time }]
+        : [];
+    })
+    .sort((first, second) => first.scheduled_day - second.scheduled_day ||
+      first.scheduled_time.localeCompare(second.scheduled_time) ||
       first.title.localeCompare(second.title, locale));
+  const clock = tripClock(new Date());
+  const today = isTripDay(clock.marchDay, nights) ? clock.marchDay : null;
+  const next = today === null ? undefined : schedule.find(({ scheduled_day, scheduled_time }) =>
+    scheduled_day > today || (scheduled_day === today && scheduled_time >= clock.time),
+  );
+
+  function renderDay(day: number) {
+    const entries = schedule.filter((idea) => idea.scheduled_day === day);
+    return (
+      <section className="planning-card" key={day}>
+        <h2 className="capitalize">{dayLabel(day, locale)}</h2>
+        {entries.length === 0 && <p className="intro">{t("Temps libre")}</p>}
+        {entries.map((idea) => {
+          const details = [
+            [t("Rendez-vous"), idea.meeting],
+            [t("Prix par personne"), idea.price ? currency(locale, Number(idea.price), true) : null],
+            [t("Transport"), idea.transport],
+            [t("Note"), idea.note],
+          ].filter(([, value]) => value);
+          return (
+            <details className="planning-editor" key={idea.id}>
+              <summary>{formatTime(locale, idea.scheduled_time)} · {idea.title}</summary>
+              {details.map(([label, value]) => <p className="whitespace-pre-wrap" key={label}><strong>{label}</strong> · {value}</p>)}
+              {!details.length && <p>{t("Aucun détail ajouté.")}</p>}
+              <MeetingMap meeting={idea.meeting} label={t("Chercher sur la carte")} />
+              {organizer && (
+                <details className="planning-editor">
+                  <summary>{t("Modifier")}</summary>
+                  <ScheduleForm idea={idea} days={days} locale={locale} />
+                </details>
+              )}
+            </details>
+          );
+        })}
+      </section>
+    );
+  }
 
   return (
     <main className="planning">
       <h1>{t("Programme")}</h1>
       <p className="intro">{nights ? t("10 au {day} mars 2027 · {nights} nuits", { day: 10 + nights, nights }) : t("Dates à confirmer")}</p>
+      {today !== null && (
+        <section className="programme-today" id="aujourdhui" aria-label={t("Aujourd’hui")}>
+          <p className="trip-date">{t("Aujourd’hui")}</p>
+          {next && (
+            <div className="programme-next">
+              <p className="intro">{t("Prochaine activité")} · {t("Heure locale à Puerto Plata")}</p>
+              <h2>{next.title}</h2>
+              <p>{next.scheduled_day !== today && `${dayLabel(next.scheduled_day, locale)} · `}{formatTime(locale, next.scheduled_time)}</p>
+              {next.meeting && <p><strong>{t("Rendez-vous")}</strong> · {next.meeting}</p>}
+              <MeetingMap meeting={next.meeting} label={t("Chercher sur la carte")} />
+            </div>
+          )}
+          {renderDay(today)}
+        </section>
+      )}
       {organizer && (
         <PlanningForm key={nights} operation="package">
           <label>{t("Forfait")}
@@ -72,38 +139,14 @@ export default async function Programme({ plan, ideas, organizer }: { plan: Trip
           ))}
         </section>
       )}
-      <div className="planning-list">
-        {days.map((day) => {
-          const entries = schedule.filter((idea) => idea.scheduled_day === day);
-          return (
-            <section className="planning-card" key={day}>
-              <h2 className="capitalize">{dayLabel(day, locale)}</h2>
-              {entries.length === 0 && <p className="intro">{t("Temps libre")}</p>}
-              {entries.map((idea) => {
-                const details = [
-                  [t("Rendez-vous"), idea.meeting],
-                  [t("Prix par personne"), idea.price ? currency(locale, Number(idea.price), true) : null],
-                  [t("Transport"), idea.transport],
-                  [t("Note"), idea.note],
-                ].filter(([, value]) => value);
-                return (
-                  <details className="planning-editor" key={idea.id}>
-                    <summary>{formatTime(locale, idea.scheduled_time ?? "")} · {idea.title}</summary>
-                    {details.map(([label, value]) => <p className="whitespace-pre-wrap" key={label}><strong>{label}</strong> · {value}</p>)}
-                    {!details.length && <p>{t("Aucun détail ajouté.")}</p>}
-                    {organizer && (
-                      <details className="planning-editor">
-                        <summary>{t("Modifier")}</summary>
-                        <ScheduleForm idea={idea} days={days} locale={locale} />
-                      </details>
-                    )}
-                  </details>
-                );
-              })}
-            </section>
-          );
-        })}
-      </div>
+      {today === null ? (
+        <div className="planning-list">{days.map(renderDay)}</div>
+      ) : (
+        <details className="planning-editor programme-other-days">
+          <summary>{t("Tous les autres jours")}</summary>
+          <div className="planning-list">{days.filter((day) => day !== today).map(renderDay)}</div>
+        </details>
+      )}
     </main>
   );
 }

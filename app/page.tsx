@@ -9,6 +9,7 @@ import Refresh from "./Refresh";
 import Voyage from "./Voyage";
 import Activities from "./Activities";
 import Programme from "./Programme";
+import { isTripDay, tripClock } from "../lib/trip-clock";
 import { hasActivityChanges, readActivities, readTripPlan } from "../lib/planning";
 export default async function Home({
   searchParams,
@@ -30,10 +31,12 @@ export default async function Home({
     );
   const { vue } = await searchParams;
   const planning = vue === "activites" || vue === "programme";
+  const isHome = !planning && vue !== "participants";
+  const loadPlan = planning || (isHome && me.confirmed);
   const [unread, ideas, plan] = await Promise.all([
     hasActivityChanges(me.id),
-    planning ? readActivities(me.id) : null,
-    planning ? readTripPlan() : null,
+    loadPlan ? readActivities(me.id) : null,
+    loadPlan ? readTripPlan() : null,
   ]);
   const nav = (
     <header className="trip-header">
@@ -49,7 +52,7 @@ export default async function Home({
       </nav>
     </header>
   );
-  if (ideas && plan) {
+  if (planning && ideas && plan) {
     return (
       <>
         {nav}
@@ -58,23 +61,38 @@ export default async function Home({
       </>
     );
   }
-  if (vue !== "participants")
-    return (
-      <>
-        {nav}
-        <Voyage confirmed={me.confirmed} />
-      </>
-    );
-  const people = await db()<
-    Person[]
-  >`select id,name,country,confirmed,organizer from voyage.participants where confirmed or ${me.organizer} order by lower(name),id`;
+  if (isHome) {
+    const now = new Date();
+    const clock = tripClock(now);
+    const duringTrip = isTripDay(clock.marchDay, plan?.nights ?? null);
+    const endingToday = !duringTrip && plan && !plan.voting_closed
+      ? (ideas ?? []).filter(({ closes_at, voted }) =>
+          !voted && closes_at && closes_at > now && tripClock(closes_at).date === clock.date,
+        ).length
+      : 0;
+    const action = !me.confirmed
+      ? { href: "/?vue=participants#profil", label: t("Confirmer ma présence") }
+      : duringTrip
+        ? { href: "/?vue=programme#aujourdhui", label: t("Voir le programme d’aujourd’hui") }
+        : endingToday
+          ? { href: "/?vue=activites", label: t(endingToday === 1 ? "1 vote se termine aujourd’hui" : "{count} votes se terminent aujourd’hui", { count: endingToday }) }
+          : { href: "/?vue=programme", label: t("Voir le programme") };
+    return <>{nav}<Voyage action={action} /></>;
+  }
+
+  const people = await db()<(Person & { invitation_pending: boolean })[]>`
+    select id, name, country, confirmed, organizer,
+      (${me.organizer} and invite_hash is not null) as invitation_pending
+    from voyage.participants where confirmed or ${me.organizer}
+    order by lower(name), id
+  `;
   const confirmed = people.filter((p) => p.confirmed);
   const labels = new Intl.DisplayNames([locale], { type: "region" });
   return (
     <>
       {nav}
       <main className="planning">
-        <h1>{t("Participants")}</h1>
+        <h1 id="participants">{t("Participants")}</h1>
         <p>
           {t(confirmed.length === 1 ? "{count} participant confirmé" : "{count} participants confirmés", { count: confirmed.length })}
         </p>

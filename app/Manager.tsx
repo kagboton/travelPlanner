@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "./Language";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { manage } from "./actions";
 import type { Person } from "../lib/db";
 import ParticipantName from "./ParticipantName";
@@ -21,10 +21,23 @@ function ActionIcon({ kind }: { kind: keyof typeof icons }) {
   );
 }
 
-export default function Manager({ people, ownId }: { people: Person[]; ownId: string }) {
+export default function Manager({ people, ownId }: { people: (Person & { invitation_pending: boolean })[]; ownId: string }) {
   const { locale, t } = useLanguage();
   const [result, action, pending] = useActionState(manage, "");
   const [replacement, setReplacement] = useState<string | null>(null);
+  const linkInput = useRef<HTMLInputElement>(null);
+  const [copyFeedback, setCopyFeedback] = useState<{ link: string; copied: boolean } | null>(null);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(result);
+      setCopyFeedback({ link: result, copied: true });
+    } catch {
+      linkInput.current?.focus();
+      linkInput.current?.select();
+      setCopyFeedback({ link: result, copied: false });
+    }
+  }
 
   return (
     <section aria-label={t("Gérer les invitations")}>
@@ -36,10 +49,16 @@ export default function Manager({ people, ownId }: { people: Person[]; ownId: st
         </form>
       </details>
       {result.startsWith("http") ? (
-        <label>
-          {t("Lien individuel à copier")}
-          <input readOnly value={result} onFocus={(event) => event.target.select()} />
-        </label>
+        <div className="invitation-link">
+          <label>
+            {t("Lien individuel à copier")}
+            <input ref={linkInput} readOnly value={result} onFocus={(event) => event.target.select()} />
+          </label>
+          <button type="button" className="planning-button" onClick={copyLink}>{t("Copier le lien")}</button>
+          <p role="status">
+            {copyFeedback?.link === result && t(copyFeedback.copied ? "Lien copié." : "Le lien est sélectionné. Tu peux le copier manuellement.")}
+          </p>
+        </div>
       ) : result && <p role="status">{t("Invitation supprimée.")}</p>}
       <ul className="participant-list">
         {people.map((person) => {
@@ -47,7 +66,17 @@ export default function Manager({ people, ownId }: { people: Person[]; ownId: st
           return (
             <li key={person.id}>
               <div className="participant-row">
-                <ParticipantName person={person} own={person.id === ownId} locale={locale} />
+                <div className="invitation-person">
+                  <ParticipantName person={person} own={person.id === ownId} locale={locale} />
+                  {!person.organizer && (
+                    <div className="invitation-status">
+                      {person.confirmed && <span className="planning-badge">{t("Présence confirmée")}</span>}
+                      {(person.invitation_pending || !person.confirmed) && (
+                        <span className="planning-badge neutral">{t(person.invitation_pending ? "Lien créé" : "Lien ouvert")}</span>
+                      )}
+                    </div>
+                  )}
+                </div>
                 {!person.organizer && (
                   <div className="participant-actions">
                     <form action={action}>
