@@ -1,3 +1,5 @@
+import { getLocale } from "../../lib/request-locale";
+import { translator } from "../../lib/messages";
 import { redirect } from "next/navigation";
 import { auth } from "../../lib/auth";
 async function send(form: FormData) {
@@ -22,25 +24,26 @@ export default async function Organizer({
 }: {
   searchParams: Promise<{ envoye?: string; erreur?: string }>;
 }) {
+  const t = translator(await getLocale());
   const q = await searchParams;
   return (
     <main>
-      <h1>Accès organisateur</h1>
+      <h1>{t("Accès organisateur")}</h1>
       {q.envoye ? (
         <p>
-          Si cette adresse est autorisée, un lien de connexion a été envoyé.
+          {t("Si cette adresse est autorisée, un lien de connexion a été envoyé.")}
         </p>
       ) : (
         <form action={send}>
           <label>
-            Ton courriel
+            {t("Ton courriel")}
             <input name="email" type="email" required />
           </label>
-          <button className="join">Recevoir mon lien</button>
+          <button className="join">{t("Recevoir mon lien")}</button>
         </form>
       )}
       {q.erreur && (
-        <p>Lien expiré ou service indisponible. Demande un nouveau lien.</p>
+        <p>{t("Lien expiré ou service indisponible. Demande un nouveau lien.")}</p>
       )}
     </main>
   );

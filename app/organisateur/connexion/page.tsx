@@ -1,19 +1,22 @@
 "use client";
 
+import { useLanguage } from "../../Language";
 import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { login } from "./verify";
 
 function OpenSpace() {
+  const { t } = useLanguage();
   const { pending } = useFormStatus();
   return (
     <button type="submit" className="join" disabled={pending}>
-      {pending ? "Connexion en cours…" : "Ouvrir mon espace"}
+      {pending ? t("Connexion en cours…") : t("Ouvrir mon espace")}
     </button>
   );
 }
 
 export default function Connexion() {
+  const { t } = useLanguage();
   const [fragment, setFragment] = useState<string | null>(null);
 
   useEffect(() => {
@@ -32,9 +35,9 @@ export default function Connexion() {
 
   return (
     <main>
-      <h1>Connexion organisateur</h1>
+      <h1>{t("Connexion organisateur")}</h1>
       {fragment === null ? (
-        <p role="status">Lecture du lien…</p>
+        <p role="status">{t("Lecture du lien…")}</p>
       ) : hash || accessToken ? (
         <form action={login}>
           <input type="hidden" name="hash" value={hash} />
@@ -43,8 +46,8 @@ export default function Connexion() {
         </form>
       ) : (
         <>
-          <p>Le lien est incomplet ou expiré. Demande un nouveau courriel.</p>
-          <a href="/organisateur">Demander un nouveau lien</a>
+          <p>{t("Le lien est incomplet ou expiré. Demande un nouveau courriel.")}</p>
+          <a href="/organisateur">{t("Demander un nouveau lien")}</a>
         </>
       )}
     </main>

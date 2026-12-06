@@ -1,68 +1,90 @@
 "use client";
-import { useActionState } from "react";
+
+import { useLanguage } from "./Language";
+import { useActionState, useState } from "react";
 import { manage } from "./actions";
 import type { Person } from "../lib/db";
-export default function Manager({ people }: { people: Person[] }) {
-  const [result, action, pending] = useActionState(manage, "");
+import ParticipantName from "./ParticipantName";
+
+const icons = {
+  renew: "M20 7v5h-5M4 17v-5h5m-4.1-3a7.5 7.5 0 0 1 12.4-2.3L20 12M4 12l2.7 5.3A7.5 7.5 0 0 0 19.1 15",
+  replace: "M4 7h15l-4-4m4 4-4 4M20 17H5l4-4m-4 4 4 4",
+  remove: "M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5",
+};
+
+function ActionIcon({ kind }: { kind: keyof typeof icons }) {
   return (
-    <section>
-      <details>
-        <summary>Ajouter un ami</summary>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none"
+      stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d={icons[kind]} />
+    </svg>
+  );
+}
+
+export default function Manager({ people, ownId }: { people: Person[]; ownId: string }) {
+  const { locale, t } = useLanguage();
+  const [result, action, pending] = useActionState(manage, "");
+  const [replacement, setReplacement] = useState<string | null>(null);
+
+  return (
+    <section aria-label={t("Gérer les invitations")}>
+      <details className="participant-add">
+        <summary>{t("Ajouter un ami")}</summary>
         <form action={action}>
-          <label>
-            Prénom ou surnom
-            <input required name="name" maxLength={60} />
-          </label>
-          <button name="action" value="add" disabled={pending}>
-            Créer le lien
-          </button>
+          <label>{t("Prénom ou surnom")}<input required name="name" maxLength={60} /></label>
+          <button className="planning-button" name="action" value="add" disabled={pending}>{t("Créer le lien")}</button>
         </form>
       </details>
-      {people
-        .filter((p) => !p.organizer)
-        .map((p) => (
-          <details key={p.id}>
-            <summary>
-              {p.name} · {p.confirmed ? "Confirmé" : "En attente"}
-            </summary>
-            <form action={action}>
-              <input type="hidden" name="id" value={p.id} />
-              <button name="action" value="renew" disabled={pending}>
-                Renouveler le lien
-              </button>
-            </form>
-            <form action={action}>
-              <input type="hidden" name="id" value={p.id} />
-              <label>
-                Prénom du remplaçant
-                <input required name="name" maxLength={60} />
-              </label>
-              <button name="action" value="replace" disabled={pending}>
-                Remplacer cet ami
-              </button>
-            </form>
-            <form
-              action={action}
-              onSubmit={(e) => {
-                if (!confirm("Supprimer " + p.name + " du groupe ?"))
-                  e.preventDefault();
-              }}
-            >
-              <input type="hidden" name="id" value={p.id} />
-              <button name="action" value="remove" disabled={pending}>
-                Supprimer cet ami
-              </button>
-            </form>
-          </details>
-        ))}
       {result.startsWith("http") ? (
         <label>
-          Lien individuel à copier
-          <input readOnly value={result} onFocus={(e) => e.target.select()} />
+          {t("Lien individuel à copier")}
+          <input readOnly value={result} onFocus={(event) => event.target.select()} />
         </label>
-      ) : (
-        <p role="status">{result}</p>
-      )}
+      ) : result && <p role="status">{t("Invitation supprimée.")}</p>}
+      <ul className="participant-list">
+        {people.map((person) => {
+          const replacing = replacement === person.id;
+          return (
+            <li key={person.id}>
+              <div className="participant-row">
+                <ParticipantName person={person} own={person.id === ownId} locale={locale} />
+                {!person.organizer && (
+                  <div className="participant-actions">
+                    <form action={action}>
+                      <input type="hidden" name="id" value={person.id} />
+                      <button className="participant-icon" name="action" value="renew" disabled={pending}
+                        aria-label={t("Renouveler le lien de {name}", { name: person.name })} title={t("Renouveler le lien")}>
+                        <ActionIcon kind="renew" />
+                      </button>
+                    </form>
+                    <button className="participant-icon" type="button" aria-expanded={replacing}
+                      aria-label={t("Remplacer {name}", { name: person.name })} title={t("Remplacer cet ami")}
+                      disabled={pending} onClick={() => setReplacement(replacing ? null : person.id)}>
+                      <ActionIcon kind="replace" />
+                    </button>
+                    <form action={action} onSubmit={(event) => {
+                      if (!window.confirm(t("Supprimer {name} du groupe ?", { name: person.name }))) event.preventDefault();
+                    }}>
+                      <input type="hidden" name="id" value={person.id} />
+                      <button className="participant-icon" name="action" value="remove" disabled={pending}
+                        aria-label={t("Supprimer {name}", { name: person.name })} title={t("Supprimer cet ami")}>
+                        <ActionIcon kind="remove" />
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </div>
+              {replacing && !person.organizer && (
+                <form action={action} className="participant-replace">
+                  <input type="hidden" name="id" value={person.id} />
+                  <label>{t("Prénom du remplaçant")}<input required name="name" maxLength={60} /></label>
+                  <button className="planning-button" name="action" value="replace" disabled={pending}>{t("Remplacer cet ami")}</button>
+                </form>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

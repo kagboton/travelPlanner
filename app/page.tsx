@@ -1,36 +1,64 @@
+import { getLocale } from "../lib/request-locale";
+import { translator } from "../lib/messages";
 import { current, db, type Person } from "../lib/db";
 import { countries } from "../lib/countries";
 import { profile, withdraw } from "./actions";
 import Manager from "./Manager";
+import ParticipantName from "./ParticipantName";
 import Refresh from "./Refresh";
 import Voyage from "./Voyage";
+import Activities from "./Activities";
+import Programme from "./Programme";
+import { hasActivityChanges, readActivities, readTripPlan } from "../lib/planning";
 export default async function Home({
   searchParams,
 }: {
   searchParams: Promise<{ vue?: string }>;
 }) {
+  const locale = await getLocale();
+  const t = translator(locale);
   const me = await current();
   if (!me)
     return (
       <main>
-        <h1>Voyage privé</h1>
+        <h1>{t("Voyage privé")}</h1>
         <p>
-          Ouvre le lien individuel envoyé par l’organisateur pour rejoindre le
-          groupe.
+          {t("Ouvre le lien individuel envoyé par l’organisateur pour rejoindre le groupe.")}
         </p>
-        <a href="/organisateur">Accès organisateur</a>
+        <a href="/organisateur">{t("Accès organisateur")}</a>
       </main>
     );
-  const participants = (await searchParams).vue === "participants";
+  const { vue } = await searchParams;
+  const planning = vue === "activites" || vue === "programme";
+  const [unread, ideas, plan] = await Promise.all([
+    hasActivityChanges(me.id),
+    planning ? readActivities(me.id) : null,
+    planning ? readTripPlan() : null,
+  ]);
   const nav = (
-    <header>
-      <nav>
-        <a href="/">Voyage</a>
-        <a href="/?vue=participants">Participants</a>
+    <header className="trip-header">
+      <Refresh />
+      <a className="route" href="/" aria-label={t("Voyage, de Montréal à Puerto Plata")}>YUL → POP</a>
+      <nav aria-label={t("Voyage")}>
+        <a href="/" aria-current={!vue ? "page" : undefined}>{t("Voyage")}</a>
+        <a href="/?vue=participants" aria-current={vue === "participants" ? "page" : undefined}>{t("Participants")}</a>
+        <a href="/?vue=activites" aria-current={vue === "activites" ? "page" : undefined}>
+          {t("Activités")}{unread && <><span aria-hidden="true" className="activity-dot" /><span className="sr-only">{t(", modifications à consulter")}</span></>}
+        </a>
+        <a href="/?vue=programme" aria-current={vue === "programme" ? "page" : undefined}>{t("Programme")}</a>
       </nav>
     </header>
   );
-  if (!participants)
+  if (ideas && plan) {
+    return (
+      <>
+        {nav}
+        {vue === "activites" ? <Activities me={me} ideas={ideas} plan={plan} /> :
+          <Programme plan={plan} ideas={ideas} organizer={me.organizer} />}
+      </>
+    );
+  }
+  if (vue !== "participants")
     return (
       <>
         {nav}
@@ -41,39 +69,33 @@ export default async function Home({
     Person[]
   >`select id,name,country,confirmed,organizer from voyage.participants where confirmed or ${me.organizer} order by lower(name),id`;
   const confirmed = people.filter((p) => p.confirmed);
-  const labels = new Intl.DisplayNames(["fr-CA"], { type: "region" });
+  const labels = new Intl.DisplayNames([locale], { type: "region" });
   return (
     <>
       {nav}
-      <main>
-        <Refresh />
-        <h1>Participants</h1>
+      <main className="planning">
+        <h1>{t("Participants")}</h1>
         <p>
-          {confirmed.length} participant
-          {confirmed.length > 1 ? "s confirmés" : " confirmé"}
+          {t(confirmed.length === 1 ? "{count} participant confirmé" : "{count} participants confirmés", { count: confirmed.length })}
         </p>
-        <ul className="my-4">
-          {confirmed.map((p) => (
-            <li key={p.id}>
-              {p.name}{" "}
-              {p.country && (
-                <span title={labels.of(p.country)}>
-                  {String.fromCodePoint(
-                    ...Array.from(p.country, (c) => 127397 + c.charCodeAt(0)),
-                  )}
-                </span>
-              )}{" "}
-              {p.id === me.id ? "· Moi" : ""}
-            </li>
-          ))}
-        </ul>
+        {me.organizer ? (
+          <Manager people={people} ownId={me.id} />
+        ) : (
+          <ul className="participant-list">
+            {confirmed.map((person) => (
+              <li key={person.id} className="participant-row">
+                <ParticipantName person={person} own={person.id === me.id} locale={locale} />
+              </li>
+            ))}
+          </ul>
+        )}
         <details id="profil" open={!me.confirmed}>
           <summary>
-            {me.confirmed ? "Modifier mon profil" : "Je participe"}
+            {me.confirmed ? t("Modifier mon profil") : t("Je participe")}
           </summary>
           <form action={profile}>
             <label>
-              Prénom ou surnom
+              {t("Prénom ou surnom")}
               <input
                 required
                 name="name"
@@ -82,12 +104,12 @@ export default async function Home({
               />
             </label>
             <label>
-              Pays de résidence
+              {t("Pays de résidence")}
               <select required name="country" defaultValue={me.country ?? ""}>
-                <option value="">Choisir mon pays</option>
+                <option value="">{t("Choisir mon pays")}</option>
                 {[...countries]
                   .sort((a, b) =>
-                    labels.of(a)!.localeCompare(labels.of(b)!, "fr"),
+                    labels.of(a)!.localeCompare(labels.of(b)!, locale),
                   )
                   .map((c) => (
                     <option key={c} value={c}>
@@ -97,16 +119,15 @@ export default async function Home({
               </select>
             </label>
             <button className="join">
-              {me.confirmed ? "Enregistrer" : "Confirmer ma présence"}
+              {me.confirmed ? t("Enregistrer") : t("Confirmer ma présence")}
             </button>
           </form>
           {me.confirmed && (
             <form action={withdraw}>
-              <button>Retirer ma confirmation</button>
+              <button>{t("Retirer ma confirmation")}</button>
             </form>
           )}
         </details>
-        {me.organizer && <Manager people={people} />}
       </main>
     </>
   );
