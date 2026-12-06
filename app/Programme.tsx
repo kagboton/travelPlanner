@@ -4,6 +4,7 @@ import { currency, formatTime, type Locale } from "../lib/locale";
 import { isTripDay, tripClock } from "../lib/trip-clock";
 import type { Activity, TripPlan } from "../lib/planning";
 import PlanningForm from "./PlanningForm";
+import ProgrammeViews from "./ProgrammeViews";
 
 function dayLabel(day: number, locale: Locale) {
   return new Intl.DateTimeFormat(locale, {
@@ -64,59 +65,89 @@ export default async function Programme({ plan, ideas, organizer }: { plan: Trip
     scheduled_day > today || (scheduled_day === today && scheduled_time >= clock.time),
   );
 
+  function entryDetails(idea: Activity) {
+    const details = [
+      [t("Rendez-vous"), idea.meeting],
+      [t("Prix par personne"), idea.price ? currency(locale, Number(idea.price), true) : null],
+      [t("Transport"), idea.transport],
+      [t("Note"), idea.note],
+    ].filter(([, value]) => value);
+    return (
+      <>
+        {details.map(([label, value]) => <p className="whitespace-pre-wrap" key={label}><strong>{label}</strong> · {value}</p>)}
+        {!details.length && <p>{t("Aucun détail ajouté.")}</p>}
+        <MeetingMap meeting={idea.meeting} label={t("Chercher sur la carte")} />
+      </>
+    );
+  }
+
+  const nextCard = next && (
+    <div className="programme-next">
+      <p className="intro">{t("Prochaine activité")} · {t("Heure locale à Puerto Plata")}</p>
+      <h2>{next.title}</h2>
+      <p>{next.scheduled_day !== today && `${dayLabel(next.scheduled_day, locale)} · `}{formatTime(locale, next.scheduled_time)}</p>
+      {next.meeting && <p><strong>{t("Rendez-vous")}</strong> · {next.meeting}</p>}
+      <MeetingMap meeting={next.meeting} label={t("Chercher sur la carte")} />
+    </div>
+  );
+
   function renderDay(day: number) {
     const entries = schedule.filter((idea) => idea.scheduled_day === day);
     return (
       <section className="planning-card" key={day}>
         <h2 className="capitalize">{dayLabel(day, locale)}</h2>
         {entries.length === 0 && <p className="intro">{t("Temps libre")}</p>}
-        {entries.map((idea) => {
-          const details = [
-            [t("Rendez-vous"), idea.meeting],
-            [t("Prix par personne"), idea.price ? currency(locale, Number(idea.price), true) : null],
-            [t("Transport"), idea.transport],
-            [t("Note"), idea.note],
-          ].filter(([, value]) => value);
-          return (
-            <details className="planning-editor" key={idea.id}>
-              <summary>{formatTime(locale, idea.scheduled_time)} · {idea.title}</summary>
-              {details.map(([label, value]) => <p className="whitespace-pre-wrap" key={label}><strong>{label}</strong> · {value}</p>)}
-              {!details.length && <p>{t("Aucun détail ajouté.")}</p>}
-              <MeetingMap meeting={idea.meeting} label={t("Chercher sur la carte")} />
-              {organizer && (
-                <details className="planning-editor">
-                  <summary>{t("Modifier")}</summary>
-                  <ScheduleForm idea={idea} days={days} locale={locale} />
-                </details>
-              )}
+        {entries.map((idea) => (
+          <details className="planning-editor" key={idea.id}>
+            <summary>{formatTime(locale, idea.scheduled_time)} · {idea.title}</summary>
+            {entryDetails(idea)}
+            <details className="planning-editor">
+              <summary>{t("Modifier")}</summary>
+              <ScheduleForm idea={idea} days={days} locale={locale} />
             </details>
-          );
-        })}
+          </details>
+        ))}
       </section>
+    );
+  }
+
+  const dateRange = nights ? t("10 au {day} mars 2027 · {nights} nuits", { day: 10 + nights, nights }) : t("Dates à confirmer");
+
+  if (!organizer) {
+    const shortDay = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+    return (
+      <main className="planning">
+        <h1>{t("Programme")}</h1>
+        <p className="intro">{dateRange}</p>
+        <ProgrammeViews
+          days={days.map((day) => ({ day, short: shortDay.format(new Date(Date.UTC(2027, 2, day))), label: dayLabel(day, locale) }))}
+          today={today}
+          entries={schedule.map((idea) => ({
+            id: idea.id,
+            day: idea.scheduled_day,
+            title: idea.title,
+            time: idea.scheduled_time,
+            details: entryDetails(idea),
+          }))}
+          nextId={next?.id}
+          upcoming={next?.scheduled_day !== today ? nextCard : null}
+        />
+      </main>
     );
   }
 
   return (
     <main className="planning">
       <h1>{t("Programme")}</h1>
-      <p className="intro">{nights ? t("10 au {day} mars 2027 · {nights} nuits", { day: 10 + nights, nights }) : t("Dates à confirmer")}</p>
+      <p className="intro">{dateRange}</p>
       {today !== null && (
         <section className="programme-today" id="aujourdhui" aria-label={t("Aujourd’hui")}>
           <p className="trip-date">{t("Aujourd’hui")}</p>
-          {next && (
-            <div className="programme-next">
-              <p className="intro">{t("Prochaine activité")} · {t("Heure locale à Puerto Plata")}</p>
-              <h2>{next.title}</h2>
-              <p>{next.scheduled_day !== today && `${dayLabel(next.scheduled_day, locale)} · `}{formatTime(locale, next.scheduled_time)}</p>
-              {next.meeting && <p><strong>{t("Rendez-vous")}</strong> · {next.meeting}</p>}
-              <MeetingMap meeting={next.meeting} label={t("Chercher sur la carte")} />
-            </div>
-          )}
+          {nextCard}
           {renderDay(today)}
         </section>
       )}
-      {organizer && (
-        <PlanningForm key={nights} operation="package">
+      <PlanningForm key={nights} operation="package">
           <label>{t("Forfait")}
             <select name="nights" defaultValue={nights ?? ""} required>
               <option value="" disabled>{t("Choisir le forfait")}</option>
@@ -125,9 +156,8 @@ export default async function Programme({ plan, ideas, organizer }: { plan: Trip
             </select>
           </label>
           <button className="planning-button">{t("Enregistrer le forfait")}</button>
-        </PlanningForm>
-      )}
-      {organizer && nights && (pending.length > 0 || retained.length === 0) && (
+      </PlanningForm>
+      {nights && (pending.length > 0 || retained.length === 0) && (
         <section className="planning-card">
           <h2>{t("À planifier")}</h2>
           {!pending.length && <a className="link" href="/?vue=activites">{t("Choisir une activité dans Activités")}</a>}

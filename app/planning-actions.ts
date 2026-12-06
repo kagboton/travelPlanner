@@ -62,14 +62,17 @@ export async function updatePlanning(_: string, form: FormData): Promise<Message
         await tx`update voyage.trip_plan set nights = ${nights}`;
         return;
       }
-      if (action === "close") {
-        ensure(me.organizer, "Accès organisateur requis.");
-        await tx`update voyage.trip_plan set voting_closed = true`;
-        return;
-      }
       if (action === "create") {
-        ensure(me.confirmed && !plan.voting_closed, "Les propositions sont fermées ou ta présence reste à confirmer.");
+        ensure(me.confirmed, "Confirme ta présence pour proposer et voter.");
         const { title, description, place, budget, website } = activityFields(form);
+        if (plan.voting_closed) {
+          // Preserve closures from the former trip-wide setting before adding a new proposal.
+          await tx`
+            update voyage.activities set closes_at = statement_timestamp()
+            where closes_at is null or closes_at > statement_timestamp()
+          `;
+          await tx`update voyage.trip_plan set voting_closed = false`;
+        }
         await tx`
           insert into voyage.activities (author_id, title, description, place, budget, website)
           values (${me.id}, ${title}, ${description}, ${place}, ${budget}, ${website})
@@ -117,6 +120,11 @@ export async function updatePlanning(_: string, form: FormData): Promise<Message
         case "open":
           ensure(author && draft, "Ce vote ne peut plus être ouvert.");
           await tx`update voyage.activities set closes_at = clock_timestamp() + interval '48 hours' where id = ${id}`;
+          break;
+        case "close-vote":
+          ensure(me.organizer, "Accès organisateur requis.");
+          ensure(idea.closes_at && !closed, "Ce vote est déjà fermé ou n’a pas été ouvert.");
+          await tx`update voyage.activities set closes_at = clock_timestamp() where id = ${id}`;
           break;
         case "extend":
           ensure(me.organizer && idea.closes_at && !plan.voting_closed && !idea.extended && !idea.retained,

@@ -96,7 +96,15 @@ function ActivityCard({ idea, me, plan, now, locale }: { idea: Activity; me: Per
           <PlanningForm operation="extend" id={idea.id}><button className="planning-button">{t("Prolonger de 24 h")}</button></PlanningForm>
         )}
         {me.organizer && open && idea.closes_at && (
-          <VoteReminder title={idea.title} deadline={idea.closes_at.toISOString()} />
+          <>
+            <VoteReminder title={idea.title} deadline={idea.closes_at.toISOString()} />
+            <details className="planning-editor">
+              <summary>{t("Clôturer ce vote")}</summary>
+              <PlanningForm operation="close-vote" id={idea.id}>
+                <button className="planning-button">{t("Confirmer la clôture")}</button>
+              </PlanningForm>
+            </details>
+          </>
         )}
         {me.organizer && closed && (
           <PlanningForm operation={idea.retained ? "reopen" : "retain"} id={idea.id} revision={idea.revision}>
@@ -115,18 +123,13 @@ export default async function Activities({ me, plan, ideas }: { me: Person; plan
   return (
     <main className="planning activity-feed">
       <h1>{t("Activités")}</h1>
-      {!me.confirmed && <p className="intro"><a className="link" href="/?vue=participants#profil">{t("Confirme ta présence pour proposer et voter.")}</a></p>}
-      {me.confirmed && !plan.voting_closed && (
+      {!me.confirmed && (
+        <p className="intro"><a className="link" href="/?vue=participants#profil">{t("Confirme ta présence pour proposer et voter.")}</a></p>
+      )}
+      {me.confirmed && (
         <details className="planning-editor activity-compose">
           <summary>{t("Proposer une activité")}</summary>
           <PlanningForm operation="create"><ActivityFields t={t} /></PlanningForm>
-        </details>
-      )}
-      {me.organizer && !plan.voting_closed && ideas.some((idea) => idea.closes_at) && (
-        <details className="planning-editor">
-          <summary>{t("Clôturer les votes")}</summary>
-          <p className="intro">{t("Les propositions et les votes seront fermés pour tout le groupe.")}</p>
-          <PlanningForm operation="close"><button className="planning-button">{t("Confirmer la clôture")}</button></PlanningForm>
         </details>
       )}
       {ideas.length ? (
