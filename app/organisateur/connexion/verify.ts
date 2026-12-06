@@ -4,10 +4,14 @@ import { cookies } from "next/headers";
 import { auth } from "../../../lib/auth";
 import { db, token, digest, cookieOptions } from "../../../lib/db";
 export async function login(form: FormData) {
-  const { data, error } = await auth().verifyOtp({
-    token_hash: String(form.get("hash")),
-    type: "email",
-  });
+  const accessToken = String(form.get("access_token") ?? "");
+  const hash = String(form.get("hash") ?? "");
+  if (!accessToken && !hash) redirect("/organisateur?erreur=1");
+
+  const client = auth();
+  const { data, error } = accessToken
+    ? await client.getUser(accessToken)
+    : await client.verifyOtp({ token_hash: hash, type: "email" });
   if (
     error ||
     !data.user ||

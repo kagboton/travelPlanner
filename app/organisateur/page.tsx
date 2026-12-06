@@ -8,7 +8,10 @@ async function send(form: FormData) {
   ) {
     const { error } = await auth().signInWithOtp({
       email: process.env.ORGANIZER_EMAIL!,
-      options: { shouldCreateUser: false },
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: new URL("/organisateur/connexion", process.env.APP_URL).href,
+      },
     });
     if (error) redirect("/organisateur?erreur=1");
   }
