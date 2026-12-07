@@ -74,9 +74,9 @@ function ActivityCard({ idea, me, plan, now, locale }: { idea: Activity; me: Per
           </PlanningForm>
         ) : !draft && <span className="activity-vote-count">{count}</span>}
       />
-      {mine && !idea.retained && (
+      {(me.organizer || (mine && !idea.retained)) && (
         <details className="planning-editor">
-          <summary>{t("Modifier mon idée")}</summary>
+          <summary>{t(me.organizer ? "Modifier l’activité" : "Modifier mon idée")}</summary>
           <PlanningForm key={idea.revision} operation="edit" id={idea.id} revision={idea.revision}>
             <ActivityFields idea={idea} t={t} />
           </PlanningForm>
@@ -84,13 +84,14 @@ function ActivityCard({ idea, me, plan, now, locale }: { idea: Activity; me: Per
       )}
       <div className="planning-tools activity-actions">
         {mine && draft && (
-          <>
-            <PlanningForm operation="open" id={idea.id}><button className="planning-button">{t("Ouvrir le vote")}</button></PlanningForm>
-            <details className="planning-editor">
-              <summary>{t("Supprimer mon idée")}</summary>
-              <PlanningForm operation="delete" id={idea.id}><button className="planning-button">{t("Confirmer la suppression")}</button></PlanningForm>
-            </details>
-          </>
+          <PlanningForm operation="open" id={idea.id}><button className="planning-button">{t("Ouvrir le vote")}</button></PlanningForm>
+        )}
+        {(me.organizer || (mine && draft)) && (
+          <details className="planning-editor">
+            <summary>{t(me.organizer ? "Supprimer l’activité" : "Supprimer mon idée")}</summary>
+            {idea.scheduled_day !== null && <p>{t("L’activité sera aussi retirée du programme.")}</p>}
+            <PlanningForm operation="delete" id={idea.id}><button className="planning-button">{t("Confirmer la suppression")}</button></PlanningForm>
+          </details>
         )}
         {me.organizer && idea.closes_at && !plan.voting_closed && !idea.extended && !idea.retained && (
           <PlanningForm operation="extend" id={idea.id}><button className="planning-button">{t("Prolonger de 24 h")}</button></PlanningForm>

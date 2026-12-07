@@ -93,7 +93,7 @@ export async function updatePlanning(_: string, form: FormData): Promise<Message
 
       switch (action) {
         case "edit": {
-          ensure(author && !idea.retained, "Cette activité ne peut plus être modifiée.");
+          ensure(me.organizer || (author && !idea.retained), "Cette activité ne peut plus être modifiée.");
           ensure(Number(form.get("revision")) === idea.revision, "Cette fiche a changé. Rouvre-la avant de modifier.");
           const fields = activityFields(form);
           const changes: Change[] = [];
@@ -114,7 +114,7 @@ export async function updatePlanning(_: string, form: FormData): Promise<Message
           break;
         }
         case "delete":
-          ensure(author && draft, "Seul l’auteur peut supprimer une proposition avant le vote.");
+          ensure(me.organizer || (author && draft), "Seul l’auteur peut supprimer une proposition avant le vote.");
           await tx`delete from voyage.activities where id = ${id}`;
           break;
         case "open":
